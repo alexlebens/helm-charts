@@ -15,19 +15,24 @@ additionalLabels: {}
 externalSecret:
   enabled: true
   storeName: openbao
-  # Prefix for auto-generating secretPath as <prefix>/<bucketName> (defaults based on target)
+  # Prefix for auto-generating secretPath as <prefix>/<bucketName> (defaults to /s3/<tier>/keys)
   secretPathPrefix: ""
-  # Shared path override (takes precedence over secretPathPrefix)
+  # Shared path override (takes precedence over secretPathPrefix and configPath defaults)
   secretPath: ""
+  # Service discovery config path for endpoint, region, and path-style settings (defaults to /s3/<tier>/config)
+  configPath: ""
   accessKeyIdPath: ""
   accessKeyIdProperty: AWS_ACCESS_KEY_ID
   secretAccessKeyPath: ""
   secretAccessKeyProperty: AWS_SECRET_ACCESS_KEY
   regionPath: ""
   regionProperty: AWS_REGION
-  # Endpoint path override (defaults based on target)
+  # Endpoint path override (defaults to configPath)
   endpointPath: ""
   endpointProperty: ENDPOINT
+  # Path-style path override (defaults to configPath)
+  pathStylePath: ""
+  pathStyleProperty: PATH_STYLE
 
 # -- Bucket Website (provisioned via OpenTofu)
 website:
@@ -124,12 +129,13 @@ backups:
     externalSecret:
       enabled: true
       storeName: openbao
-      secretPathPrefix: /ps02sn/garage/keys
+      secretPathPrefix: /s3/a/keys
+      configPath: /s3/a/config
       accessKeyIdProperty: AWS_ACCESS_KEY_ID
       secretAccessKeyProperty: AWS_SECRET_ACCESS_KEY
       regionProperty: AWS_REGION
-      endpointPath: /ps02sn/garage/config
       endpointProperty: ENDPOINT
+      pathStyleProperty: PATH_STYLE
     prune:
       enabled: false
       ageToPrune: "90d"
@@ -160,12 +166,13 @@ backups:
     externalSecret:
       enabled: true
       storeName: openbao
-      secretPathPrefix: /cl01tl/garage/keys
+      secretPathPrefix: /s3/b/keys
+      configPath: /s3/b/config
       accessKeyIdProperty: AWS_ACCESS_KEY_ID
       secretAccessKeyProperty: AWS_SECRET_ACCESS_KEY
       regionProperty: AWS_REGION
-      endpointPath: /cl01tl/garage/config
       endpointProperty: ENDPOINT
+      pathStyleProperty: PATH_STYLE
     prune:
       enabled: false
       ageToPrune: "90d"
@@ -196,12 +203,13 @@ backups:
     externalSecret:
       enabled: true
       storeName: openbao
-      secretPathPrefix: /ps10rp/garage/keys
+      secretPathPrefix: /s3/c/keys
+      configPath: /s3/c/config
       accessKeyIdProperty: AWS_ACCESS_KEY_ID
       secretAccessKeyProperty: AWS_SECRET_ACCESS_KEY
       regionProperty: AWS_REGION
-      endpointPath: /ps10rp/garage/config
       endpointProperty: ENDPOINT
+      pathStyleProperty: PATH_STYLE
     prune:
       enabled: false
       ageToPrune: "90d"
@@ -232,12 +240,13 @@ backups:
     externalSecret:
       enabled: true
       storeName: openbao
-      secretPathPrefix: /cs01bb/s3/keys
+      secretPathPrefix: /s3/d/keys
+      configPath: /s3/d/config
       accessKeyIdProperty: AWS_ACCESS_KEY_ID
       secretAccessKeyProperty: AWS_SECRET_ACCESS_KEY
       regionProperty: AWS_REGION
-      endpointPath: /cs01bb/s3/config
       endpointProperty: ENDPOINT
+      pathStyleProperty: PATH_STYLE
     prune:
       enabled: false
       ageToPrune: "90d"

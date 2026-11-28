@@ -110,6 +110,11 @@ spec:
                     secretKeyRef:
                       name: {{ include "s3Bucket.secretName" $ }}
                       key: region
+                - name: RCLONE_CONFIG_SRC_FORCE_PATH_STYLE
+                  valueFrom:
+                    secretKeyRef:
+                      name: {{ include "s3Bucket.secretName" $ }}
+                      key: path-style
                 - name: RCLONE_CONFIG_SRC_ACCESS_KEY_ID
                   valueFrom:
                     secretKeyRef:
@@ -129,6 +134,11 @@ spec:
                     secretKeyRef:
                       name: {{ include "s3Bucket.backupSecretName" $ }}-{{ include "s3Bucket.sanitize" $backupName }}
                       key: ENDPOINT
+                - name: RCLONE_CONFIG_DEST_FORCE_PATH_STYLE
+                  valueFrom:
+                    secretKeyRef:
+                      name: {{ include "s3Bucket.backupSecretName" $ }}-{{ include "s3Bucket.sanitize" $backupName }}
+                      key: PATH_STYLE
                 - name: RCLONE_CONFIG_DEST_ACCESS_KEY_ID
                   valueFrom:
                     secretKeyRef:

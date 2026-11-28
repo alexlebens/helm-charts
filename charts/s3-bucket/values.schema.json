@@ -11,7 +11,18 @@
         "enabled": { "type": "boolean" },
         "storeName": { "type": "string" },
         "secretPathPrefix": { "type": "string" },
-        "secretPath": { "type": "string" }
+        "secretPath": { "type": "string" },
+        "configPath": { "type": "string" },
+        "accessKeyIdPath": { "type": "string" },
+        "accessKeyIdProperty": { "type": "string" },
+        "secretAccessKeyPath": { "type": "string" },
+        "secretAccessKeyProperty": { "type": "string" },
+        "regionPath": { "type": "string" },
+        "regionProperty": { "type": "string" },
+        "endpointPath": { "type": "string" },
+        "endpointProperty": { "type": "string" },
+        "pathStylePath": { "type": "string" },
+        "pathStyleProperty": { "type": "string" }
       }
     },
     "website": {

@@ -31,69 +31,47 @@ Generate the cron job name
 {{- end }}
 
 {{/*
-Normalize target identifier
+Normalize target identifier to single-letter S3 tier (a, b, c, d)
 */}}
-{{- define "s3Bucket.normalizeTarget" -}}
+{{- define "s3Bucket.tier" -}}
   {{- $t := . | default "b" -}}
-  {{- if or (eq $t "a") (eq $t "a_ps02sn") (eq $t "synology-a") -}}
-    {{- "a_ps02sn" -}}
-  {{- else if or (eq $t "b") (eq $t "b_cl01tl") (eq $t "cluster_b") (eq $t "cluster-b") -}}
-    {{- "b_cl01tl" -}}
+  {{- if or (eq $t "a") (eq $t "a_ps02sn") (eq $t "synology-a") (eq $t "synology_a") -}}
+    {{- "a" -}}
+  {{- else if or (eq $t "b") (eq $t "b_cl01tl") (eq $t "cluster_b") (eq $t "cluster-b") (eq $t "garage-b") (eq $t "garage_b") (eq $t "b_garage_b") -}}
+    {{- "b" -}}
   {{- else if or (eq $t "c") (eq $t "c_ps10rp") -}}
-    {{- "c_ps10rp" -}}
+    {{- "c" -}}
   {{- else if or (eq $t "d") (eq $t "d_cs01bb") (eq $t "backblaze") -}}
-    {{- "d_cs01bb" -}}
+    {{- "d" -}}
   {{- else -}}
     {{- $t -}}
   {{- end -}}
 {{- end }}
 
 {{/*
-Determine primary external secret path prefix
+Determine primary external secret keys path prefix (/s3/<tier>/keys)
 */}}
 {{- define "s3Bucket.secretPathPrefix" -}}
   {{- if and .Values.externalSecret .Values.externalSecret.secretPathPrefix -}}
     {{- .Values.externalSecret.secretPathPrefix | trimSuffix "/" -}}
   {{- else -}}
-    {{- $t := include "s3Bucket.normalizeTarget" .Values.target -}}
-    {{- if eq $t "d_cs01bb" -}}
-      {{- "/cs01bb/s3/keys" -}}
-    {{- else if eq $t "a_ps02sn" -}}
-      {{- "/ps02sn/garage/keys" -}}
-    {{- else if eq $t "b_cl01tl" -}}
-      {{- "/cl01tl/garage/keys" -}}
-    {{- else if eq $t "c_ps10rp" -}}
-      {{- "/ps10rp/garage/keys" -}}
-    {{- else -}}
-      {{- "/cl01tl/garage/keys" -}}
-    {{- end -}}
+    {{- printf "/s3/%s/keys" (include "s3Bucket.tier" .Values.target) -}}
   {{- end -}}
 {{- end }}
 
 {{/*
-Determine primary endpoint path
+Determine primary config path for tier service discovery (/s3/<tier>/config)
 */}}
-{{- define "s3Bucket.endpointPath" -}}
-  {{- if and .Values.externalSecret .Values.externalSecret.endpointPath -}}
-    {{- .Values.externalSecret.endpointPath -}}
+{{- define "s3Bucket.configPath" -}}
+  {{- if and .Values.externalSecret .Values.externalSecret.configPath -}}
+    {{- .Values.externalSecret.configPath | trimSuffix "/" -}}
   {{- else -}}
-    {{- $t := include "s3Bucket.normalizeTarget" .Values.target -}}
-    {{- if eq $t "d_cs01bb" -}}
-      {{- "/cs01bb/s3/config" -}}
-    {{- else if eq $t "a_ps02sn" -}}
-      {{- "/ps02sn/garage/config" -}}
-    {{- else if eq $t "b_cl01tl" -}}
-      {{- "/cl01tl/garage/config" -}}
-    {{- else if eq $t "c_ps10rp" -}}
-      {{- "/ps10rp/garage/config" -}}
-    {{- else -}}
-      {{- "/cl01tl/garage/config" -}}
-    {{- end -}}
+    {{- printf "/s3/%s/config" (include "s3Bucket.tier" .Values.target) -}}
   {{- end -}}
 {{- end }}
 
 {{/*
-Determine backup external secret path prefix
+Determine backup external secret keys path prefix (/s3/<tier>/keys)
 */}}
 {{- define "s3Bucket.backupSecretPathPrefix" -}}
   {{- $backupKey := index . 0 -}}
@@ -101,18 +79,20 @@ Determine backup external secret path prefix
   {{- if and $backupConfig.externalSecret $backupConfig.externalSecret.secretPathPrefix -}}
     {{- $backupConfig.externalSecret.secretPathPrefix | trimSuffix "/" -}}
   {{- else -}}
-    {{- $t := include "s3Bucket.normalizeTarget" $backupKey -}}
-    {{- if eq $t "d_cs01bb" -}}
-      {{- "/cs01bb/s3/keys" -}}
-    {{- else if eq $t "a_ps02sn" -}}
-      {{- "/ps02sn/garage/keys" -}}
-    {{- else if eq $t "b_cl01tl" -}}
-      {{- "/cl01tl/garage/keys" -}}
-    {{- else if eq $t "c_ps10rp" -}}
-      {{- "/ps10rp/garage/keys" -}}
-    {{- else -}}
-      {{- "/cl01tl/garage/keys" -}}
-    {{- end -}}
+    {{- printf "/s3/%s/keys" (include "s3Bucket.tier" $backupKey) -}}
+  {{- end -}}
+{{- end }}
+
+{{/*
+Determine backup config path for tier service discovery (/s3/<tier>/config)
+*/}}
+{{- define "s3Bucket.backupConfigPath" -}}
+  {{- $backupKey := index . 0 -}}
+  {{- $backupConfig := index . 1 -}}
+  {{- if and $backupConfig.externalSecret $backupConfig.externalSecret.configPath -}}
+    {{- $backupConfig.externalSecret.configPath | trimSuffix "/" -}}
+  {{- else -}}
+    {{- printf "/s3/%s/config" (include "s3Bucket.tier" $backupKey) -}}
   {{- end -}}
 {{- end }}
 

@@ -37,3 +37,27 @@ tests:
           content:
             name: RCLONE_EXCLUDE_FLAGS
             value: "--exclude=*.tmp"
+
+  - it: should wire RCLONE_CONFIG force path style from source and backup secrets
+    set:
+      backups:
+        a:
+          enabled: true
+          immediate: true
+    asserts:
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: RCLONE_CONFIG_SRC_FORCE_PATH_STYLE
+            valueFrom:
+              secretKeyRef:
+                name: my-bkt-secret
+                key: path-style
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: RCLONE_CONFIG_DEST_FORCE_PATH_STYLE
+            valueFrom:
+              secretKeyRef:
+                name: my-bkt-secret-backup-a
+                key: PATH_STYLE
