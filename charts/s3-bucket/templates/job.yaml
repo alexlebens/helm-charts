@@ -1,5 +1,5 @@
 {{- range $backupName, $backupConfig := .Values.backups }}
-{{- if and (ne $backupName "image") $backupConfig.enabled (or $backupConfig.immediate (and $backupConfig.cronJob $backupConfig.cronJob.immediate) $.Values.backupConfig.immediate) }}
+{{- if and $backupConfig.enabled (or $backupConfig.immediate $.Values.backupConfig.immediate) }}
 {{- $cronJob := $backupConfig.cronJob | default dict }}
 {{- $destination := $backupConfig.destination | default dict }}
 {{- $excludeFlags := "" }}

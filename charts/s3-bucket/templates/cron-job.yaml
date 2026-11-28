@@ -4,7 +4,7 @@
 {{- if hasKey $cronJob "enabled" }}
   {{- $cronJobEnabled = $cronJob.enabled }}
 {{- end }}
-{{- if and (ne $backupName "image") $backupConfig.enabled $cronJobEnabled }}
+{{- if and $backupConfig.enabled $cronJobEnabled }}
 {{- $destination := $backupConfig.destination | default dict }}
 {{- $excludeFlags := "" }}
 {{- range ($backupConfig.exclude | default list) }}

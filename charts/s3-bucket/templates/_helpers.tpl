@@ -31,69 +31,40 @@ Generate the cron job name
 {{- end }}
 
 {{/*
-Normalize target identifier to single-letter S3 tier (a, b, c, d)
+Return the S3 tier letter (defaults to "b")
 */}}
 {{- define "s3Bucket.tier" -}}
-  {{- $t := . | default "b" -}}
-  {{- if or (eq $t "a") (eq $t "a_ps02sn") (eq $t "synology-a") (eq $t "synology_a") -}}
-    {{- "a" -}}
-  {{- else if or (eq $t "b") (eq $t "b_cl01tl") (eq $t "cluster_b") (eq $t "cluster-b") (eq $t "garage-b") (eq $t "garage_b") (eq $t "b_garage_b") -}}
-    {{- "b" -}}
-  {{- else if or (eq $t "c") (eq $t "c_ps10rp") -}}
-    {{- "c" -}}
-  {{- else if or (eq $t "d") (eq $t "d_cs01bb") (eq $t "backblaze") -}}
-    {{- "d" -}}
-  {{- else -}}
-    {{- $t -}}
-  {{- end -}}
+  {{- . | default "b" -}}
 {{- end }}
 
 {{/*
-Determine primary external secret keys path prefix (/s3/<tier>/keys)
+Determine primary bucket credentials path (/s3/<tier>/keys/<bucketName>)
 */}}
-{{- define "s3Bucket.secretPathPrefix" -}}
-  {{- if and .Values.externalSecret .Values.externalSecret.secretPathPrefix -}}
-    {{- .Values.externalSecret.secretPathPrefix | trimSuffix "/" -}}
-  {{- else -}}
-    {{- printf "/s3/%s/keys" (include "s3Bucket.tier" .Values.target) -}}
-  {{- end -}}
+{{- define "s3Bucket.keysPath" -}}
+  {{- printf "/s3/%s/keys/%s" (include "s3Bucket.tier" .Values.target) (include "s3Bucket.name" .) -}}
 {{- end }}
 
 {{/*
-Determine primary config path for tier service discovery (/s3/<tier>/config)
+Determine primary service discovery config path (/s3/<tier>/config)
 */}}
 {{- define "s3Bucket.configPath" -}}
-  {{- if and .Values.externalSecret .Values.externalSecret.configPath -}}
-    {{- .Values.externalSecret.configPath | trimSuffix "/" -}}
-  {{- else -}}
-    {{- printf "/s3/%s/config" (include "s3Bucket.tier" .Values.target) -}}
-  {{- end -}}
+  {{- printf "/s3/%s/config" (include "s3Bucket.tier" .Values.target) -}}
 {{- end }}
 
 {{/*
-Determine backup external secret keys path prefix (/s3/<tier>/keys)
+Determine backup bucket credentials path (/s3/<tier>/keys/<bucketName>)
 */}}
-{{- define "s3Bucket.backupSecretPathPrefix" -}}
-  {{- $backupKey := index . 0 -}}
-  {{- $backupConfig := index . 1 -}}
-  {{- if and $backupConfig.externalSecret $backupConfig.externalSecret.secretPathPrefix -}}
-    {{- $backupConfig.externalSecret.secretPathPrefix | trimSuffix "/" -}}
-  {{- else -}}
-    {{- printf "/s3/%s/keys" (include "s3Bucket.tier" $backupKey) -}}
-  {{- end -}}
+{{- define "s3Bucket.backupKeysPath" -}}
+  {{- $tier := index . 0 -}}
+  {{- $root := index . 1 -}}
+  {{- printf "/s3/%s/keys/%s" (include "s3Bucket.tier" $tier) (include "s3Bucket.name" $root) -}}
 {{- end }}
 
 {{/*
-Determine backup config path for tier service discovery (/s3/<tier>/config)
+Determine backup service discovery config path (/s3/<tier>/config)
 */}}
 {{- define "s3Bucket.backupConfigPath" -}}
-  {{- $backupKey := index . 0 -}}
-  {{- $backupConfig := index . 1 -}}
-  {{- if and $backupConfig.externalSecret $backupConfig.externalSecret.configPath -}}
-    {{- $backupConfig.externalSecret.configPath | trimSuffix "/" -}}
-  {{- else -}}
-    {{- printf "/s3/%s/config" (include "s3Bucket.tier" $backupKey) -}}
-  {{- end -}}
+  {{- printf "/s3/%s/config" (include "s3Bucket.tier" .) -}}
 {{- end }}
 
 {{/*

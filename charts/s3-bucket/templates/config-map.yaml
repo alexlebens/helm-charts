@@ -1,6 +1,6 @@
 {{- $anyBackupEnabled := false }}
 {{- range $backupName, $backupConfig := .Values.backups }}
-{{- if and (ne $backupName "image") $backupConfig.enabled }}
+{{- if $backupConfig.enabled }}
 {{- $anyBackupEnabled = true }}
 {{- end }}
 {{- end }}
