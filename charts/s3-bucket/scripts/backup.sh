@@ -10,7 +10,7 @@ send_ntfy() {
     return 0
   fi
 
-  if [ -n "${NTFY_TOKEN:-}" ]; then
+  if [ -n "${NTFY_TOKEN-}" ]; then
     wget -qO- --header "Authorization: Bearer ${NTFY_TOKEN}" --header "Title: ${title}" --header "Priority: ${priority}" --post-data "${message}" "${NTFY_URL}"
   else
     wget -qO- --header "Title: ${title}" --header "Priority: ${priority}" --post-data "${message}" "${NTFY_URL}"
