@@ -19,7 +19,7 @@ send_ntfy() {
 
 # --- ${MODE} Phase ---
 INCLUDE_FROM_FLAG=""
-if [ "${RCLONE_LATEST_ONLY:-false}" = "true" ]; then
+if [ "${BACKUP_LATEST_ONLY:-false}" = "true" ]; then
   rclone lsf "src:${SRC_BUCKET}" \
     --s3-no-check-bucket \
     --recursive \
@@ -45,7 +45,7 @@ rclone ${MODE} \
   "dest:${DEST_BUCKET}" \
   --s3-no-check-bucket \
   ${RCLONE_EXCLUDE_FLAGS} \
-  ${RCLONE_MAX_AGE:+--max-age "${RCLONE_MAX_AGE}"} \
+  ${BACKUP_MAX_AGE:+--max-age "${BACKUP_MAX_AGE}"} \
   ${INCLUDE_FROM_FLAG} \
   --verbose 2>&1 | tee /tmp/rclone-sync.log
 
