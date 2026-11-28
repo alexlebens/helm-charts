@@ -41,7 +41,7 @@ fi
 
 set +e
 # shellcheck disable=SC2086
-rclone "${MODE}" \
+rclone ${MODE} \
   "src:${SRC_BUCKET}" \
   "dest:${DEST_BUCKET}" \
   --s3-no-check-bucket \
