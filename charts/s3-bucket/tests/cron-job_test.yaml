@@ -109,7 +109,7 @@ tests:
             name: RCLONE_EXCLUDE_FLAGS
             value: "--exclude=*.tmp --exclude=cache/**"
 
-  - it: should render RCLONE_MAX_AGE when maxAge is set
+  - it: should render BACKUP_MAX_AGE when maxAge is set
     set:
       backups:
         d:
@@ -119,10 +119,10 @@ tests:
       - contains:
           path: spec.jobTemplate.spec.template.spec.containers[0].env
           content:
-            name: RCLONE_MAX_AGE
+            name: BACKUP_MAX_AGE
             value: "36h"
 
-  - it: should render RCLONE_LATEST_ONLY when latestOnly is enabled
+  - it: should render BACKUP_LATEST_ONLY when latestOnly is enabled
     set:
       backups:
         d:
@@ -132,5 +132,5 @@ tests:
       - contains:
           path: spec.jobTemplate.spec.template.spec.containers[0].env
           content:
-            name: RCLONE_LATEST_ONLY
+            name: BACKUP_LATEST_ONLY
             value: "true"
