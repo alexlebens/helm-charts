@@ -39,8 +39,9 @@ if [ "${BACKUP_LATEST_ONLY:-false}" = "true" ]; then
   INCLUDE_FROM_FLAG="--include-from=/tmp/rclone-latest-includes.txt"
 fi
 
+set +e
 # shellcheck disable=SC2086
-rclone ${MODE} \
+rclone "${MODE}" \
   "src:${SRC_BUCKET}" \
   "dest:${DEST_BUCKET}" \
   --s3-no-check-bucket \
@@ -48,11 +49,11 @@ rclone ${MODE} \
   ${BACKUP_MAX_AGE:+--max-age "${BACKUP_MAX_AGE}"} \
   ${INCLUDE_FROM_FLAG} \
   --verbose 2>&1 | tee /tmp/rclone-sync.log
-
 sync_res=$?
+set -e
 
 if [ "${NTFY_ENABLED}" = "true" ]; then
-  STATS=$(grep "Transferred:" /tmp/rclone-sync.log | tail -n 2)
+  STATS=$(grep "Transferred:" /tmp/rclone-sync.log | tail -n 2 || true)
   DATA_TRANS=$(echo "${STATS}" | head -n 1 | sed 's/.*Transferred:[ \t]*//')
   if [ -z "${DATA_TRANS}" ]; then DATA_TRANS="Unknown"; fi
 
@@ -68,18 +69,22 @@ fi
 
 if [ "${PRUNE_ENABLED}" = "true" ]; then
   # --- Prune Phase ---
+  set +e
   rclone delete \
     "dest:${DEST_BUCKET}" \
     --min-age "${PRUNE_AGE}" \
     --verbose 2>&1 | tee /tmp/rclone-prune.log
-
   prune_res=$?
+  set -e
 
   if [ "${NTFY_ENABLED}" = "true" ]; then
-    STATS=$(grep "Deleted:" /tmp/rclone-prune.log | tail -n 1)
+    STATS=$(grep "Deleted:" /tmp/rclone-prune.log | tail -n 1 || true)
     # shellcheck disable=SC2001
     FILES_PRUNED=$(echo "${STATS}" | sed 's/.*Deleted:[ \t]*//')
-    if [ -z "${FILES_PRUNED}" ]; then FILES_PRUNED="0 files"; fi
+    if [ -z "${FILES_PRUNED}" ]; then
+      DELETED_COUNT=$(grep -c ": Deleted$" /tmp/rclone-prune.log || true)
+      FILES_PRUNED="${DELETED_COUNT} files"
+    fi
 
     if [ ${prune_res} -eq 0 ]; then
       send_ntfy "✅ Prune - ${SRC_BUCKET} - ${BACKUP_NAME}" "3" "Job for ${BACKUP_NAME} pruned: ${FILES_PRUNED}"
