@@ -23,6 +23,20 @@ Usage: include "volsync.repoName" (dict "root" $ "tier" "a")
 {{- end }}
 
 {{/*
+OpenBao config path for a given S3 tier (/s3/<tier>/config)
+*/}}
+{{- define "volsync.configPath" -}}
+  {{- printf "/s3/%s/config" . -}}
+{{- end }}
+
+{{/*
+OpenBao credentials path for a given S3 tier (/s3/<tier>/keys/volsync-backups)
+*/}}
+{{- define "volsync.keysPath" -}}
+  {{- printf "/s3/%s/keys/volsync-backups" . -}}
+{{- end }}
+
+{{/*
 Allow the release namespace to be overridden for multi-namespace deployments in combined charts
 */}}
 {{- define "volsync.namespace" -}}

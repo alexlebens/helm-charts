@@ -182,20 +182,10 @@ a:
     cacheStorageClassName: ""
     cacheAccessModes: []
 
-  # -- External Secret configuration
+  # -- External Secret configuration (/s3/a/keys/volsync-backups and /s3/a/config)
   externalSecret:
     enabled: true
     storeName: openbao
-    # Path containing the S3 endpoint
-    bucketPath: /ps02sn/garage/config
-    endpointProperty: ENDPOINT
-    # Path containing the AWS/S3 credentials and RESTIC_PASSWORD
-    credentialPath: /ps02sn/garage/keys/volsync-backups
-    bucketProperty: BUCKET_NAME
-    resticPasswordProperty: RESTIC_PASSWORD
-    regionProperty: AWS_REGION
-    accessKeyIdProperty: AWS_ACCESS_KEY_ID
-    secretAccessKeyProperty: AWS_SECRET_ACCESS_KEY
 
 # -- Tier B: In-cluster backup configuration (cl01tl)
 b:
@@ -249,20 +239,10 @@ b:
     cacheStorageClassName: ""
     cacheAccessModes: []
 
-  # -- External Secret configuration
+  # -- External Secret configuration (/s3/b/keys/volsync-backups and /s3/b/config)
   externalSecret:
     enabled: true
     storeName: openbao
-    # Path containing the S3 endpoint
-    bucketPath: /cl01tl/garage/config
-    endpointProperty: ENDPOINT
-    # Path containing the AWS/S3 credentials and RESTIC_PASSWORD
-    credentialPath: /cl01tl/garage/keys/volsync-backups
-    bucketProperty: BUCKET_NAME
-    resticPasswordProperty: RESTIC_PASSWORD
-    regionProperty: AWS_REGION
-    accessKeyIdProperty: AWS_ACCESS_KEY_ID
-    secretAccessKeyProperty: AWS_SECRET_ACCESS_KEY
 
 # -- Tier C: Remote Raspberry Pi backup configuration (ps10rp)
 c:
@@ -316,20 +296,10 @@ c:
     cacheStorageClassName: ""
     cacheAccessModes: []
 
-  # -- External Secret configuration
+  # -- External Secret configuration (/s3/c/keys/volsync-backups and /s3/c/config)
   externalSecret:
     enabled: true
     storeName: openbao
-    # Path containing the S3 endpoint
-    bucketPath: /ps10rp/garage/config
-    endpointProperty: ENDPOINT
-    # Path containing the AWS/S3 credentials and RESTIC_PASSWORD
-    credentialPath: /ps10rp/garage/keys/volsync-backups
-    bucketProperty: BUCKET_NAME
-    resticPasswordProperty: RESTIC_PASSWORD
-    regionProperty: AWS_REGION
-    accessKeyIdProperty: AWS_ACCESS_KEY_ID
-    secretAccessKeyProperty: AWS_SECRET_ACCESS_KEY
 
 # -- Tier D: Cloud DR replication on Backblaze B2 (cs01bb)
 d:
@@ -383,17 +353,7 @@ d:
     cacheStorageClassName: ""
     cacheAccessModes: []
 
-  # -- External Secret configuration
+  # -- External Secret configuration (/s3/d/keys/volsync-backups and /s3/d/config)
   externalSecret:
     enabled: true
     storeName: openbao
-    # Path containing the S3 endpoint
-    bucketPath: /cs01bb/s3/config
-    endpointProperty: ENDPOINT
-    # Path containing the AWS/S3 credentials and RESTIC_PASSWORD
-    credentialPath: /cs01bb/s3/keys/volsync-backups
-    bucketProperty: BUCKET_NAME
-    resticPasswordProperty: RESTIC_PASSWORD
-    regionProperty: AWS_REGION
-    accessKeyIdProperty: AWS_ACCESS_KEY_ID
-    secretAccessKeyProperty: AWS_SECRET_ACCESS_KEY
