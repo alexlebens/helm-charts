@@ -38,7 +38,6 @@ tests:
           endpointURL: "https://s3.example.com"
           endpointCredentials:
             createExternalSecret: true
-            externalSecretCredentialPath: "secret/path"
         scheduledBackup:
           enabled: true
           schedule: "0 0 0 * * *"
@@ -61,8 +60,24 @@ tests:
           value: ACCESS_REGION
         template: external-secret.yaml
       - equal:
+          path: spec.data[0].remoteRef.key
+          value: /s3/a/config
+        template: external-secret.yaml
+      - equal:
           path: spec.data[1].secretKey
           value: ACCESS_KEY_ID
+        template: external-secret.yaml
+      - equal:
+          path: spec.data[1].remoteRef.key
+          value: /s3/a/keys/postgres-backups
+        template: external-secret.yaml
+      - equal:
+          path: spec.data[2].secretKey
+          value: ACCESS_SECRET_KEY
+        template: external-secret.yaml
+      - equal:
+          path: spec.data[2].remoteRef.key
+          value: /s3/a/keys/postgres-backups
         template: external-secret.yaml
       - isKind:
           of: ObjectStore
@@ -79,6 +94,32 @@ tests:
           value: "0 0 0 * * *"
         template: scheduled-backup.yaml
 
+  - it: should derive ExternalSecret paths from custom tier and destinationBucket
+    set:
+      recovery:
+        method: backup
+      backup:
+        method: objectStore
+        objectStore:
+          enabled: true
+          tier: "c"
+          destinationBucket: custom-pg-backups
+          endpointCredentials:
+            createExternalSecret: true
+    asserts:
+      - equal:
+          path: spec.data[0].remoteRef.key
+          value: /s3/c/config
+        template: external-secret.yaml
+      - equal:
+          path: spec.data[1].remoteRef.key
+          value: /s3/c/keys/custom-pg-backups
+        template: external-secret.yaml
+      - equal:
+          path: spec.data[2].remoteRef.key
+          value: /s3/c/keys/custom-pg-backups
+        template: external-secret.yaml
+
   - it: should use configurable secret store name in ExternalSecret
     set:
       recovery:
@@ -91,7 +132,6 @@ tests:
           endpointURL: "https://s3.example.com"
           endpointCredentials:
             createExternalSecret: true
-            externalSecretCredentialPath: "secret/path"
     asserts:
       - equal:
           path: spec.secretStoreRef.name
@@ -108,12 +148,15 @@ tests:
           enabled: true
           endpointCredentials:
             createExternalSecret: true
-            externalSecretCredentialPath: "secret/path"
             includeRegion: false
     asserts:
       - equal:
           path: spec.data[0].secretKey
           value: ACCESS_KEY_ID
+        template: external-secret.yaml
+      - equal:
+          path: spec.data[0].remoteRef.key
+          value: /s3/a/keys/postgres-backups
         template: external-secret.yaml
       - notExists:
           path: spec.data[2]

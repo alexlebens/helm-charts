@@ -66,11 +66,12 @@ tests:
         method: objectStore
         objectStore:
           enabled: true
+          tier: "c"
+          destinationBucket: recovery-backups
           index: 1
           endpointURL: "https://s3.example.com"
           endpointCredentials:
             createExternalSecret: true
-            externalSecretCredentialPath: "secret/path"
     asserts:
       - isKind:
           of: Cluster
@@ -92,6 +93,22 @@ tests:
       - isKind:
           of: ExternalSecret
         template: external-secret.yaml
+        documentIndex: 1
+      - equal:
+          path: spec.data[0].remoteRef.key
+          value: /s3/c/config
+        template: external-secret.yaml
+        documentIndex: 1
+      - equal:
+          path: spec.data[1].remoteRef.key
+          value: /s3/c/keys/recovery-backups
+        template: external-secret.yaml
+        documentIndex: 1
+      - equal:
+          path: spec.data[2].remoteRef.key
+          value: /s3/c/keys/recovery-backups
+        template: external-secret.yaml
+        documentIndex: 1
       - isKind:
           of: ObjectStore
         template: object-store.yaml

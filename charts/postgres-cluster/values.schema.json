@@ -357,6 +357,10 @@
             "enabled": {
               "type": "boolean"
             },
+            "tier": {
+              "type": "string",
+              "enum": ["a", "b", "c", "d"]
+            },
             "destinationBucket": {
               "type": "string"
             },
@@ -414,6 +418,10 @@
             },
             "isWALArchiver": {
               "type": "boolean"
+            },
+            "tier": {
+              "type": "string",
+              "enum": ["a", "b", "c", "d"]
             },
             "destinationBucket": {
               "type": "string"

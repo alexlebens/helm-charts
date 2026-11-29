@@ -115,6 +115,22 @@ Postgres GID
 {{- end -}}
 
 {{/*
+OpenBao config path for a given S3 tier (/s3/<tier>/config)
+*/}}
+{{- define "cluster.s3ConfigPath" -}}
+  {{- printf "/s3/%s/config" (. | default "a") -}}
+{{- end }}
+
+{{/*
+OpenBao credentials path for a given S3 objectStore block (/s3/<tier>/keys/<destinationBucket>)
+*/}}
+{{- define "cluster.s3KeysPath" -}}
+  {{- $tier := .tier | default "a" -}}
+  {{- $bucket := .destinationBucket | required "objectStore.destinationBucket is required" -}}
+  {{- printf "/s3/%s/keys/%s" $tier $bucket -}}
+{{- end }}
+
+{{/*
 Generate recovery name
 */}}
 {{- define "cluster.recoveryName" -}}

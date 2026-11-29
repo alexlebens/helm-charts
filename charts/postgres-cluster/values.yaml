@@ -338,6 +338,9 @@ recovery:
     # -- Name of the owner of the database in the instance to be used by applications. Defaults to the value of the `database` key.
     owner: ""
 
+    # -- S3 storage tier ("a", "b", "c", "d") used for OpenBao credential (/s3/<tier>/keys/<destinationBucket>) and config (/s3/<tier>/config) paths
+    tier: "a"
+
     # -- Destination bucket
     destinationBucket: postgres-backups
 
@@ -350,9 +353,9 @@ recovery:
     # -- Overrides the provider specific default endpoint. Defaults to:
     # S3: https://s3.<region>.amazonaws.com"
     # Leave empty if using the default S3 endpoint
-    endpointURL: http://synology.alexlebens.dev:3900
+    endpointURL: https://a.s3.alexlebens.dev
 
-    # -- Configure S3 credentials
+    # -- Configure S3 credentials (/s3/<tier>/keys/<destinationBucket> and /s3/<tier>/config)
     endpointCredentials:
       # -- Override secret name that contains S3 credentials
       name: ""
@@ -362,9 +365,6 @@ recovery:
 
       # -- If the S3 endpoint require the ACCESS_REGION variable set in credentials
       includeRegion: true
-
-      # -- Path in the external secret store that contains the keys ACCESS_KEY_ID and ACCESS_SECRET_KEY
-      externalSecretCredentialPath: /ps02sn/garage/keys/postgres-backups
 
     # -- Specifies a CA bundle to validate a privately signed certificate.
     endpointCA:
@@ -492,6 +492,9 @@ backup:
   objectStore:
     enabled: true
 
+    # -- S3 storage tier ("a", "b", "c", "d") used for OpenBao credential (/s3/<tier>/keys/<destinationBucket>) and config (/s3/<tier>/config) paths
+    tier: "a"
+
     # -- Destination bucket
     destinationBucket: postgres-backups
 
@@ -502,9 +505,9 @@ backup:
     destinationPathOverride: ""
 
     # -- Overrides the provider specific default endpoint.
-    endpointURL: http://synology.alexlebens.dev:3900
+    endpointURL: https://a.s3.alexlebens.dev
 
-    # -- Configure S3 credentials
+    # -- Configure S3 credentials (/s3/<tier>/keys/<destinationBucket> and /s3/<tier>/config)
     endpointCredentials:
       # -- Override secret name that contains S3 credentials
       name: ""
@@ -514,9 +517,6 @@ backup:
 
       # -- If the S3 endpoint require the ACCESS_REGION variable set in credentials
       includeRegion: true
-
-      # -- Path in the external secret store that contains the keys ACCESS_KEY_ID and ACCESS_SECRET_KEY
-      externalSecretCredentialPath: /ps02sn/garage/keys/postgres-backups
 
     # -- Specifies a CA bundle to validate a privately signed certificate.
     endpointCA:

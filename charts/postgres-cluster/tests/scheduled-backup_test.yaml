@@ -31,7 +31,6 @@ tests:
           endpointURL: "https://s3.example.com"
           endpointCredentials:
             createExternalSecret: true
-            externalSecretCredentialPath: "secret/path"
         scheduledBackup:
           enabled: true
           schedule: "0 0 0 * * *"
