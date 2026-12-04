@@ -65,7 +65,7 @@ wget -q "https://raw.githubusercontent.com/aclerici38/pocket-id-operator/main/co
 
 log_step "Formatting CRD schemas into JSON"
 export FILENAME_FORMAT='{kind}_{version}'
-if head -n 1 "${SCHEMA_SCRIPT}" | grep -q python; then
+if grep -q python < <(head -n 1 "${SCHEMA_SCRIPT}"); then
   uv run --project "${REPO_ROOT}" --locked python "${SCHEMA_SCRIPT}" ./*.yaml
 else
   "${SCHEMA_SCRIPT}" ./*.yaml
