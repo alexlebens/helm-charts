@@ -6,13 +6,12 @@ concurrency:
 
 on:
   pull_request:
+    types:
+      - opened
+      - synchronize
+      - reopened
     branches:
       - "main"
-    paths:
-      - "_templates.gotmpl"
-      - "charts/**/Chart.yaml"
-      - "charts/**/README.md.gotmpl"
-      - "charts/**/values.yaml"
 
 env:
   GIT_AUTHOR_NAME: "Gitea Actions"
@@ -22,20 +21,41 @@ jobs:
   helm-docs:
     runs-on: ubuntu-runner
     steps:
+      - name: Verify Head Branch Exists
+        id: check-branch
+        env:
+          HEAD_REF: ${{ github.head_ref }}
+          GIT_TOKEN: ${{ secrets.GIT_TOKEN }}
+          SERVER_URL: ${{ gitea.server_url }}
+          REPOSITORY: ${{ gitea.repository }}
+        run: |
+          SCHEME="${SERVER_URL%%://*}"
+          HOST="${SERVER_URL#*://}"
+          if git ls-remote --exit-code --heads "${SCHEME}://${GIT_TOKEN}@${HOST%/}/${REPOSITORY}.git" "refs/heads/${HEAD_REF}" > /dev/null 2>&1; then
+            echo "exists=true" >> "${GITHUB_OUTPUT}"
+          else
+            echo "exists=false" >> "${GITHUB_OUTPUT}"
+            echo "::notice::Head branch '${HEAD_REF}' no longer exists (PR likely already merged or closed). Skipping helm-docs."
+          fi
+
       - name: Checkout
+        if: steps.check-branch.outputs.exists == 'true'
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ github.head_ref }}
           fetch-depth: 0
 
       - name: Setup Tools (mise)
+        if: steps.check-branch.outputs.exists == 'true'
         run: mise install
 
       - name: Generate Helm Docs
+        if: steps.check-branch.outputs.exists == 'true'
         run: mise run generate:docs
 
       - name: Check for Documentation Changes
         id: git-diff
+        if: steps.check-branch.outputs.exists == 'true'
         run: |
           if [ -n "$(git status --porcelain 'charts/**/README.md')" ]; then
             echo "changed=true" >> "${GITHUB_OUTPUT}"
@@ -47,7 +67,9 @@ jobs:
           fi
 
       - name: Commit and Push Documentation (Renovate PRs)
-        if: steps.git-diff.outputs.changed == 'true' && startsWith(github.head_ref, 'renovate/')
+        if:
+          steps.check-branch.outputs.exists == 'true' && steps.git-diff.outputs.changed == 'true' &&
+          startsWith(github.head_ref, 'renovate/')
         env:
           HEAD_REF: ${{ github.head_ref }}
           GIT_TOKEN: ${{ secrets.GIT_TOKEN }}
@@ -64,7 +86,9 @@ jobs:
           git push "${SCHEME}://${GIT_TOKEN}@${HOST%/}/${REPOSITORY}.git" "HEAD:${HEAD_REF}"
 
       - name: Verify Documentation (Non-Renovate PRs)
-        if: steps.git-diff.outputs.changed == 'true' && !startsWith(github.head_ref, 'renovate/')
+        if:
+          steps.check-branch.outputs.exists == 'true' && steps.git-diff.outputs.changed == 'true' &&
+          !startsWith(github.head_ref, 'renovate/')
         run: |
           echo "::error::Helm docs are out of date. Please run 'mise run generate:docs' and commit the changes."
           git diff charts/**/README.md
