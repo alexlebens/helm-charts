@@ -6,6 +6,7 @@
   "prHourlyLimit": 0,
   "prConcurrentLimit": 0,
   "pinDigests": true,
+  "platformAutomerge": true,
   "baseBranchPatterns": ["main"],
   "ignorePaths": [".mise/tests/bash/test_helper/**", "charts/*/ci/**", "charts/*/tests/**"],
   "separateMinorPatch": true,
