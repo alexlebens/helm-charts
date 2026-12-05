@@ -19,6 +19,14 @@
         "#\\s*renovate:\\s*datasource=(?<datasource>.*?) depName=(?<depName>.*?)\\s+appVersion:\\s*[\"']?(?<currentValue>[^\"'\\s]+)[\"']?"
       ],
       "datasourceTemplate": "github-releases"
+    },
+    {
+      "description": "Renovate tag matcher for CRD schema generator versions",
+      "customType": "regex",
+      "managerFilePatterns": ["/^\\.mise/tasks/generate/schemas$/"],
+      "matchStrings": [
+        "#\\s*renovate:\\s*datasource=(?<datasource>[^\\s]+)\\s+depName=(?<depName>[^\\s]+)\\s+[A-Z0-9_]+=\"\\$\\{[A-Z0-9_]+:-(?<currentValue>[^}\"]+)\\}\""
+      ]
     }
   ],
   "packageRules": [
@@ -69,6 +77,7 @@
     {
       "description": "Label images, helm",
       "matchManagers": ["custom.regex", "helm-values"],
+      "matchFileNames": ["charts/**"],
       "groupName": "{{#if packageName}}{{{replace 'ghcr.io/' '' (replace 'docker.io/' '' packageName)}}}{{else}}{{{replace 'ghcr.io/' '' (replace 'docker.io/' '' depName)}}}{{/if}}",
       "groupSlug": "unified-{{{groupName}}}",
       "addLabels": ["image"],
