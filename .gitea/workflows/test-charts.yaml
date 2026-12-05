@@ -250,7 +250,7 @@ jobs:
         id: cache-schemas
         with:
           path: ~/.schemas
-          key: ${{ runner.os }}-crd-schemas-v2
+          key: ${{ runner.os }}-crd-schemas-v2-${{ hashFiles('.mise/tasks/generate/schemas') }}
 
       - name: Generate Custom CRD Schemas
         if: steps.cache-schemas.outputs.cache-hit != 'true'
