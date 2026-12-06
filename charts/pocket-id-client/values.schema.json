@@ -27,6 +27,9 @@
             "type": "string"
           }
         },
+        "isPublic": {
+          "type": "boolean"
+        },
         "pkceEnabled": {
           "type": "boolean"
         },

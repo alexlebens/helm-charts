@@ -155,3 +155,24 @@ tests:
       - equal:
           path: spec.clientSecretRef.key
           value: clientSecret
+
+  - it: should omit clientSecretRef and set isPublic when client.isPublic is true
+    set:
+      mode: oidc
+      client:
+        isPublic: true
+        pkceEnabled: true
+        callbackUrls:
+          - https://app.alexlebens.dev/login
+          - http://localhost/auth/callback
+    release:
+      name: my-app
+    asserts:
+      - equal:
+          path: spec.isPublic
+          value: true
+      - equal:
+          path: spec.pkceEnabled
+          value: true
+      - notExists:
+          path: spec.clientSecretRef

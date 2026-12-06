@@ -1,0 +1,9 @@
+mode: oidc
+client:
+  displayName: Public App
+  description: Public PKCE OIDC client
+  isPublic: true
+  pkceEnabled: true
+  callbackUrls:
+    - https://app.alexlebens.dev/login
+    - http://localhost/auth/callback

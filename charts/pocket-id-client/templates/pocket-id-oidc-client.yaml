@@ -13,6 +13,9 @@ spec:
   description: {{ .Values.client.description | quote }}
   callbackUrls:
     {{- include "pocketIdClient.callbackUrls" . | nindent 4 }}
+  {{- if .Values.client.isPublic }}
+  isPublic: true
+  {{- end }}
   pkceEnabled: {{ .Values.client.pkceEnabled }}
   skipConsent: {{ .Values.client.skipConsent }}
   allowedUserGroups:
@@ -21,9 +24,11 @@ spec:
       namespace: {{ .namespace }}
     {{- end }}
   clientID: {{ include "pocketIdClient.clientID" . }}
+  {{- if not .Values.client.isPublic }}
   clientSecretRef:
     name: {{ include "pocketIdClient.clientSecretRefName" . }}
     key: {{ include "pocketIdClient.clientSecretRefKey" . }}
+  {{- end }}
   {{- if .Values.client.logo.enabled }}
   logo:
     logoUrl: {{ include "pocketIdClient.logoUrl" . }}

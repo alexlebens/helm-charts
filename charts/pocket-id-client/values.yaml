@@ -21,6 +21,9 @@ client:
   # In oidc mode, must be specified.
   callbackUrls: []
 
+  # -- Mark as a public client (PKCE without a client secret; omits clientSecretRef and ExternalSecret)
+  isPublic: false
+
   # -- Enable PKCE
   pkceEnabled: true
 
