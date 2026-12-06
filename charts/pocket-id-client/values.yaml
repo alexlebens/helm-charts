@@ -102,7 +102,7 @@ seedJob:
   enabled: false
 
   # -- OpenBao server address
-  vaultAddr: "http://openbao-internal.openbao:8200"
+  vaultAddr: "https://bao.alexlebens.dev"
 
   # -- Kubernetes auth mount path in OpenBao
   authPath: kubernetes

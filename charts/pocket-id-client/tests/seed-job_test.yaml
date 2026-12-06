@@ -104,3 +104,14 @@ tests:
           content:
             name: VAULT_MOUNT
             value: custom-mount
+
+  - it: should default vaultAddr to HTTPS
+    set:
+      seedJob:
+        enabled: true
+    asserts:
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: VAULT_ADDR
+            value: https://bao.alexlebens.dev
