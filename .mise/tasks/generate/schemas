@@ -11,7 +11,7 @@ SCHEMA_DIR="${SCHEMA_DIR:-${HOME}/.schemas}"
 # renovate: datasource=github-releases depName=yannh/kubeconform
 KUBECONFORM_VERSION="${KUBECONFORM_VERSION:-0.8.0}"
 # renovate: datasource=github-releases depName=rajsinghtech/garage-operator
-GARAGE_OPERATOR_VERSION="${GARAGE_OPERATOR_VERSION:-v0.9.8}"
+GARAGE_OPERATOR_VERSION="${GARAGE_OPERATOR_VERSION:-v0.9.9}"
 # renovate: datasource=github-releases depName=cloudnative-pg/cloudnative-pg
 CNPG_VERSION="${CNPG_VERSION:-v1.30.2}"
 # renovate: datasource=github-releases depName=aclerici38/pocket-id-operator
