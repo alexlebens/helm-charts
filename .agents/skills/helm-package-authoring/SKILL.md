@@ -7,8 +7,8 @@ description:
 # Helm Package Authoring Workflow
 
 This skill governs creating, updating, testing, and releasing reusable Helm charts in
-[`helm-charts/`](file:///Users/alexlebens/projects/helm-charts). Unlike infrastructure deployment charts which target
-live cluster namespaces, charts in this repository are published as reusable artifacts to Harbor OCI
+[`helm-charts/`](file:///workspace/helm-charts). Unlike infrastructure deployment charts which target live cluster
+namespaces, charts in this repository are published as reusable artifacts to Harbor OCI
 (`oci://harbor.alexlebens.dev/helm-charts`) and the Gitea ChartMuseum registry.
 
 ---

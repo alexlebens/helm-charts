@@ -1,7 +1,7 @@
 # Agent Guidelines (Helm Charts)
 
-- **Git & Safety**: Read-only git (`status`, `diff`, `log`). Never edit generated `.tgz` packages directly. Use `tmp/`
-  for scratch files.
+- **Git & Safety**: Read-only git (`status`, `diff`, `log`). Never edit generated `.tgz` packages directly. Use
+  `/workspace/tmp/` for scratch files.
 - **Rules & Skills**: Follow `.agents/rules/chart-core.md` and load the `helm-package-authoring` skill when authoring,
   modifying, or testing reusable charts.
 - **Validation**: Validate changes with `mise run check-chart <name>` (or `mise run helm:build <name>`),
