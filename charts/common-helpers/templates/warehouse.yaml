@@ -1,0 +1,21 @@
+{{- if .Values.kargo.enabled }}
+{{- $chartName := .Values.kargo.chartName | default .Release.Name }}
+apiVersion: kargo.akuity.io/v1alpha1
+kind: Warehouse
+metadata:
+  name: {{ $chartName }}
+  namespace: {{ .Values.kargo.project }}
+  labels:
+    app.kubernetes.io/name: {{ $chartName }}
+    {{- include "custom.labels" . | nindent 4 }}
+spec:
+  freightCreationPolicy: Automatic
+  interval: {{ .Values.kargo.interval }}
+  subscriptions:
+    - git:
+        repoURL: {{ .Values.kargo.repoURL }}
+        branch: {{ .Values.kargo.sourceBranch }}
+        discoveryLimit: {{ .Values.kargo.discoveryLimit }}
+        includePaths:
+          - clusters/{{ .Values.kargo.project }}/helm/{{ $chartName }}
+{{- end }}

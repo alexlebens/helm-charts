@@ -41,3 +41,28 @@ grafanaDashboard:
   instanceSelector:
     matchLabels:
       app: grafana-main
+
+# -- Configure Kargo Warehouse and Stage resources for automated Helm rendering and promotion
+kargo:
+  # -- Enable rendering Kargo Warehouse and Stage resources
+  enabled: true
+  # -- Kargo Project (and target Kubernetes namespace) for Warehouse and Stage resources
+  project: cl01tl
+  # -- Git repository URL watched by the Warehouse and used during promotion
+  repoURL: https://gitea.alexlebens.dev/alexlebens/infrastructure
+  # -- Source branch containing Helm charts
+  sourceBranch: main
+  # -- Target branch where rendered manifests are pushed
+  targetBranch: manifests
+  # -- Fallback polling interval for Warehouse discovery
+  interval: 24h
+  # -- Maximum number of commits discovered per refresh
+  discoveryLimit: 3
+  # -- Enable automatic promotion via the homelab.alexlebens.dev/auto-promote label (set false for core charts)
+  autoPromote: true
+  # -- Name of the PromotionTask invoked by the Stage
+  promotionTask: render-helm-chart
+  # -- Override chart directory name under clusters/<project>/helm/ (defaults to .Release.Name)
+  chartName: ""
+  # -- Override Argo CD Application name targeted by argocd-update (defaults to .Release.Name)
+  argocdApp: ""

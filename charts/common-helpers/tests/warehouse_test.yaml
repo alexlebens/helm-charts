@@ -1,0 +1,51 @@
+suite: test common-helpers Kargo Warehouse
+templates:
+  - warehouse.yaml
+release:
+  name: my-app
+  namespace: my-app
+tests:
+  - it: should render Warehouse by default
+    asserts:
+      - hasDocuments:
+          count: 1
+      - isKind:
+          of: Warehouse
+      - equal:
+          path: metadata.name
+          value: my-app
+      - equal:
+          path: metadata.namespace
+          value: cl01tl
+      - equal:
+          path: spec.freightCreationPolicy
+          value: Automatic
+      - equal:
+          path: spec.interval
+          value: 24h
+      - equal:
+          path: spec.subscriptions[0].git.discoveryLimit
+          value: 3
+      - equal:
+          path: spec.subscriptions[0].git.includePaths[0]
+          value: clusters/cl01tl/helm/my-app
+
+  - it: should not render when kargo.enabled is false
+    set:
+      kargo:
+        enabled: false
+    asserts:
+      - hasDocuments:
+          count: 0
+
+  - it: should respect chartName override
+    set:
+      kargo:
+        chartName: custom-chart
+    asserts:
+      - equal:
+          path: metadata.name
+          value: custom-chart
+      - equal:
+          path: spec.subscriptions[0].git.includePaths[0]
+          value: clusters/cl01tl/helm/custom-chart

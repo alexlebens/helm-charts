@@ -1,6 +1,6 @@
 # common-helpers
 
-![Version: 1.3.0](https://img.shields.io/badge/Version-1.3.0-informational?style=flat-square)
+![Version: 1.4.0](https://img.shields.io/badge/Version-1.4.0-informational?style=flat-square)
 
 Common Helpers
 
@@ -31,6 +31,18 @@ Common Helpers
 | grafanaDashboard.instanceSelector | object | `{"matchLabels":{"app":"grafana-main"}}` | Label selector matching the target Grafana instance |
 | grafanaDashboard.namespace | string | `"grafana-operator"` | Target namespace for GrafanaDashboard resources |
 | grafanaDashboard.resyncPeriod | string | `"6h"` | How often Grafana Operator reconciles dashboards |
+| kargo | object | `{"argocdApp":"","autoPromote":true,"chartName":"","discoveryLimit":3,"enabled":true,"interval":"24h","project":"cl01tl","promotionTask":"render-helm-chart","repoURL":"https://gitea.alexlebens.dev/alexlebens/infrastructure","sourceBranch":"main","targetBranch":"manifests"}` | Configure Kargo Warehouse and Stage resources for automated Helm rendering and promotion |
+| kargo.argocdApp | string | `""` | Override Argo CD Application name targeted by argocd-update (defaults to .Release.Name) |
+| kargo.autoPromote | bool | `true` | Enable automatic promotion via the homelab.alexlebens.dev/auto-promote label (set false for core charts) |
+| kargo.chartName | string | `""` | Override chart directory name under clusters/<project>/helm/ (defaults to .Release.Name) |
+| kargo.discoveryLimit | int | `3` | Maximum number of commits discovered per refresh |
+| kargo.enabled | bool | `true` | Enable rendering Kargo Warehouse and Stage resources |
+| kargo.interval | string | `"24h"` | Fallback polling interval for Warehouse discovery |
+| kargo.project | string | `"cl01tl"` | Kargo Project (and target Kubernetes namespace) for Warehouse and Stage resources |
+| kargo.promotionTask | string | `"render-helm-chart"` | Name of the PromotionTask invoked by the Stage |
+| kargo.repoURL | string | `"https://gitea.alexlebens.dev/alexlebens/infrastructure"` | Git repository URL watched by the Warehouse and used during promotion |
+| kargo.sourceBranch | string | `"main"` | Source branch containing Helm charts |
+| kargo.targetBranch | string | `"manifests"` | Target branch where rendered manifests are pushed |
 | probe | object | `{"clusterProbe":"cl01tl","external":"","externalProbes":["ps08rp","ps09rp"],"internal":""}` | Configure default probes for internal and external endpoints |
 | probe.internal | string | `""` | Internal and external endpoints |
 

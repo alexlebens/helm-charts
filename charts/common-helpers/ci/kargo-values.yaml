@@ -1,0 +1,4 @@
+kargo:
+  enabled: true
+  autoPromote: false
+  argocdApp: stack-cl01tl

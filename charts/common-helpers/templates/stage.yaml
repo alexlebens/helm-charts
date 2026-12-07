@@ -1,0 +1,37 @@
+{{- if .Values.kargo.enabled }}
+{{- $chartName := .Values.kargo.chartName | default .Release.Name }}
+apiVersion: kargo.akuity.io/v1alpha1
+kind: Stage
+metadata:
+  name: {{ $chartName }}
+  namespace: {{ .Values.kargo.project }}
+  labels:
+    app.kubernetes.io/name: {{ $chartName }}
+    {{- include "custom.labels" . | nindent 4 }}
+    homelab.alexlebens.dev/auto-promote: {{ .Values.kargo.autoPromote | toString | quote }}
+spec:
+  requestedFreight:
+    - origin:
+        kind: Warehouse
+        name: {{ $chartName }}
+      sources:
+        direct: true
+  promotionTemplate:
+    spec:
+      steps:
+        - task:
+            name: {{ .Values.kargo.promotionTask }}
+          vars:
+            - name: repoURL
+              value: {{ .Values.kargo.repoURL | quote }}
+            - name: sourceBranch
+              value: {{ .Values.kargo.sourceBranch | quote }}
+            - name: targetBranch
+              value: {{ .Values.kargo.targetBranch | quote }}
+            - name: chartName
+              value: {{ $chartName | quote }}
+            - name: namespace
+              value: {{ .Release.Namespace | quote }}
+            - name: argocdApp
+              value: {{ .Values.kargo.argocdApp | default .Release.Name | quote }}
+{{- end }}

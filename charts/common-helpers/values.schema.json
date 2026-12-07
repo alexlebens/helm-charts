@@ -197,6 +197,45 @@
           }
         }
       }
+    },
+    "kargo": {
+      "type": "object",
+      "properties": {
+        "enabled": {
+          "type": "boolean"
+        },
+        "project": {
+          "type": "string"
+        },
+        "repoURL": {
+          "type": "string"
+        },
+        "sourceBranch": {
+          "type": "string"
+        },
+        "targetBranch": {
+          "type": "string"
+        },
+        "interval": {
+          "type": "string"
+        },
+        "discoveryLimit": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "autoPromote": {
+          "type": "boolean"
+        },
+        "promotionTask": {
+          "type": "string"
+        },
+        "chartName": {
+          "type": "string"
+        },
+        "argocdApp": {
+          "type": "string"
+        }
+      }
     }
   }
 }
