@@ -2,7 +2,7 @@
 "aqua:helm/chart-testing" = "3.15.0"
 bats = "1.14.0"
 crane = "0.22.1"
-helm = "4.3.2"
+helm = "4.3.3"
 helm-docs = "1.15.1"
 jactionlint = "2.7.1"
 jq = "1.8.2"
