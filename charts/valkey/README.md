@@ -1,6 +1,6 @@
 # valkey
 
-![Version: 1.20.0](https://img.shields.io/badge/Version-1.20.0-informational?style=flat-square) ![AppVersion: 9.2.0](https://img.shields.io/badge/AppVersion-9.2.0-informational?style=flat-square)
+![Version: 1.20.1](https://img.shields.io/badge/Version-1.20.1-informational?style=flat-square) ![AppVersion: 9.2.0](https://img.shields.io/badge/AppVersion-9.2.0-informational?style=flat-square)
 
 Valkey chart with preconfigured settings
 
@@ -33,7 +33,7 @@ Valkey chart with preconfigured settings
 |-----|------|---------|-------------|
 | valkey.image.registry | string | `"docker.io"` |  |
 | valkey.image.repository | string | `"valkey/valkey"` |  |
-| valkey.image.tag | string | `"9.2.1@sha256:1b0f8bddc9e92cfb06880738844dcfab84133c7b6a4825f5379cfcd7b8d53c70"` |  |
+| valkey.image.tag | string | `"9.2.2@sha256:1789cb9924bde095461d6d1f4543deefa5929aaff7808a86f4b8f0f275a60b91"` |  |
 | valkey.initResources.requests.cpu | string | `"10m"` |  |
 | valkey.initResources.requests.memory | string | `"20Mi"` |  |
 | valkey.metrics.enabled | bool | `true` |  |
