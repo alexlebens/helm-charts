@@ -25,7 +25,7 @@ Valkey chart with preconfigured settings
 
 | Repository | Name | Version |
 |------------|------|---------|
-| https://valkey.io/valkey-helm/ | valkey | 1.1.0 |
+| https://valkey.io/valkey-helm/ | valkey | 1.1.1 |
 
 ## Values
 
