@@ -15,7 +15,7 @@ GARAGE_OPERATOR_VERSION="${GARAGE_OPERATOR_VERSION:-v0.9.9}"
 # renovate: datasource=github-releases depName=cloudnative-pg/cloudnative-pg
 CNPG_VERSION="${CNPG_VERSION:-v1.31.0}"
 # renovate: datasource=github-releases depName=aclerici38/pocket-id-operator
-POCKET_ID_OPERATOR_VERSION="${POCKET_ID_OPERATOR_VERSION:-v0.16.3}"
+POCKET_ID_OPERATOR_VERSION="${POCKET_ID_OPERATOR_VERSION:-v1.0.0}"
 OPENAPI2JSONSCHEMA_CACHE="${XDG_CACHE_HOME:-${HOME}/.cache}/kubeconform/v${KUBECONFORM_VERSION#v}/openapi2jsonschema.py"
 OPENAPI2JSONSCHEMA_URL="https://raw.githubusercontent.com/yannh/kubeconform/v${KUBECONFORM_VERSION#v}/scripts/openapi2jsonschema.py"
 

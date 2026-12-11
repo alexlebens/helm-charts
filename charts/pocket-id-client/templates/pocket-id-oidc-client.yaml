@@ -10,7 +10,7 @@ metadata:
 spec:
   name: {{ include "pocketIdClient.displayName" . | quote }}
   launchUrl: {{ include "pocketIdClient.launchUrl" . }}
-  description: {{ .Values.client.description | quote }}
+  notes: {{ .Values.client.notes | default .Values.client.description | quote }}
   callbackUrls:
     {{- include "pocketIdClient.callbackUrls" . | nindent 4 }}
   {{- if .Values.client.isPublic }}

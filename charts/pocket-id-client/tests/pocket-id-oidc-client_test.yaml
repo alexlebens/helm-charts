@@ -84,7 +84,7 @@ tests:
           path: spec.name
           value: Custom App Name
       - equal:
-          path: spec.description
+          path: spec.notes
           value: Custom app description
       - equal:
           path: spec.launchUrl
@@ -176,3 +176,13 @@ tests:
           value: true
       - notExists:
           path: spec.clientSecretRef
+
+  - it: should prefer client.notes over deprecated client.description
+    set:
+      client:
+        notes: Preferred notes
+        description: Legacy description
+    asserts:
+      - equal:
+          path: spec.notes
+          value: Preferred notes

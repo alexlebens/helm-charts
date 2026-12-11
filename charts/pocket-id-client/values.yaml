@@ -9,7 +9,10 @@ client:
   # -- Display name shown in Pocket ID (defaults to release name in title case)
   displayName: ""
 
-  # -- Description shown in Pocket ID
+  # -- Notes shown in Pocket ID (maps to spec.notes in pocket-id-operator v1.0.0+)
+  notes: ""
+
+  # -- Deprecated: use client.notes instead (kept as fallback for existing values)
   description: ""
 
   # -- Launch URL for the application.

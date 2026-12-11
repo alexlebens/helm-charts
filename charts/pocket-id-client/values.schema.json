@@ -15,6 +15,9 @@
         "displayName": {
           "type": "string"
         },
+        "notes": {
+          "type": "string"
+        },
         "description": {
           "type": "string"
         },
