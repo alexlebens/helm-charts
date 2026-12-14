@@ -113,3 +113,20 @@ tests:
     asserts:
       - hasDocuments:
           count: 0
+
+  - it: should use tcpSocket probes on port 6379 by default
+    template: charts/valkey/templates/statefulset.yaml
+    asserts:
+      - equal:
+          path: spec.template.spec.containers[0].startupProbe.tcpSocket.port
+          value: 6379
+      - equal:
+          path: spec.template.spec.containers[0].livenessProbe.tcpSocket.port
+          value: 6379
+      - equal:
+          path: spec.template.spec.containers[0].readinessProbe.tcpSocket.port
+          value: 6379
+      - isNull:
+          path: spec.template.spec.containers[0].livenessProbe.exec
+      - isNull:
+          path: spec.template.spec.containers[0].readinessProbe.exec
