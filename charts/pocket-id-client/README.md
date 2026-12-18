@@ -1,6 +1,6 @@
 # pocket-id-client
 
-![Version: 1.0.0](https://img.shields.io/badge/Version-1.0.0-informational?style=flat-square) ![Type: application](https://img.shields.io/badge/Type-application-informational?style=flat-square)
+![Version: 1.0.1](https://img.shields.io/badge/Version-1.0.1-informational?style=flat-square) ![Type: application](https://img.shields.io/badge/Type-application-informational?style=flat-square)
 
 Pocket ID OIDC Client
 
@@ -50,10 +50,10 @@ Pocket ID OIDC Client
 | issuerConfigPath | string | `"/cl01tl/pocket-id/config"` | OpenBao path for the Pocket ID issuer URL config (used in oauth mode) |
 | mode | string | `"oauth"` | Mode: "oauth" for oauth2-proxy pattern, "oidc" for native OIDC pattern |
 | name | string | `""` | Override the resource name (defaults to .Release.Name) |
-| seedJob | object | `{"authPath":"kubernetes","enabled":false,"image":{"repository":"quay.io/openbao/openbao","tag":"2.7.3@sha256:ba4b133eb9586630024e71a617e66f37f29cc3534cdd46a6233e098ceded8dc9"},"resources":{"limits":{"memory":"64Mi"},"requests":{"cpu":"10m","memory":"32Mi"}},"serviceAccount":{"create":true,"name":""},"vaultAddr":"https://bao.alexlebens.dev","vaultMount":"secret","vaultRole":"pocket-id-seed"}` | OpenBao seed Job configuration |
+| seedJob | object | `{"authPath":"kubernetes","enabled":false,"image":{"repository":"quay.io/openbao/openbao","tag":"2.7.4@sha256:6e7c059d654591ae0bc342e9d86d7f8e8c63ecc3353d1b7ea9087da302969908"},"resources":{"limits":{"memory":"64Mi"},"requests":{"cpu":"10m","memory":"32Mi"}},"serviceAccount":{"create":true,"name":""},"vaultAddr":"https://bao.alexlebens.dev","vaultMount":"secret","vaultRole":"pocket-id-seed"}` | OpenBao seed Job configuration |
 | seedJob.authPath | string | `"kubernetes"` | Kubernetes auth mount path in OpenBao |
 | seedJob.enabled | bool | `false` | Enable the post-install Job that seeds secrets into OpenBao |
-| seedJob.image | object | `{"repository":"quay.io/openbao/openbao","tag":"2.7.3@sha256:ba4b133eb9586630024e71a617e66f37f29cc3534cdd46a6233e098ceded8dc9"}` | Image for the seed Job |
+| seedJob.image | object | `{"repository":"quay.io/openbao/openbao","tag":"2.7.4@sha256:6e7c059d654591ae0bc342e9d86d7f8e8c63ecc3353d1b7ea9087da302969908"}` | Image for the seed Job |
 | seedJob.resources | object | `{"limits":{"memory":"64Mi"},"requests":{"cpu":"10m","memory":"32Mi"}}` | Resources for the seed Job pod |
 | seedJob.serviceAccount | object | `{"create":true,"name":""}` | Service account configuration |
 | seedJob.serviceAccount.create | bool | `true` | Create a ServiceAccount for the seed Job |
