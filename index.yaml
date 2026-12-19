@@ -138,6 +138,34 @@ entries:
     - https://github.com/alexlebens/helm-charts/releases/download/calibre-server-0.0.1/calibre-server-0.0.1.tgz
     version: 0.0.1
   cloudflared:
+  - annotations:
+      artifacthub.io/links: |
+        - name: source
+          url: https://gitea.alexlebens.dev/alexlebens/helm-charts/src/branch/main/charts/cloudflared
+    apiVersion: v2
+    appVersion: 2026.12.2
+    created: "2026-12-19T20:09:09.548038055Z"
+    dependencies:
+    - name: common
+      repository: https://bjw-s-labs.github.io/helm-charts/
+      version: 5.4.0
+    description: Cloudflared Tunnel
+    digest: 46a337ba47b747969cf2b89c996e15b95a5c3858eca0b7cfceee7544fd598600
+    home: https://gitea.alexlebens.dev/alexlebens/helm-charts/src/branch/main/charts/cloudflared
+    icon: https://cdn.jsdelivr.net/gh/selfhst/icons@main/png/cloudflare.png
+    keywords:
+    - cloudflare
+    maintainers:
+    - name: alexlebens
+    name: cloudflared
+    sources:
+    - https://gitea.alexlebens.dev/alexlebens/helm-charts
+    - https://github.com/cloudflare/cloudflared
+    - https://hub.docker.com/r/cloudflare/cloudflared
+    - https://github.com/bjw-s-labs/helm-charts/tree/main/charts/library/common
+    urls:
+    - https://github.com/alexlebens/helm-charts/releases/download/cloudflared-4.11.2/cloudflared-4.11.2.tgz
+    version: 4.11.2
   - apiVersion: v2
     appVersion: 2025.2.1
     created: "2025-03-06T00:10:46.10133266Z"
@@ -6014,4 +6042,4 @@ entries:
     urls:
     - https://github.com/alexlebens/helm-charts/releases/download/unpackerr-0.0.1/unpackerr-0.0.1.tgz
     version: 0.0.1
-generated: "2025-03-06T00:10:46.215287792Z"
+generated: "2026-12-19T20:09:09.548470133Z"
