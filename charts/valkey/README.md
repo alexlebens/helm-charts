@@ -1,6 +1,6 @@
 # valkey
 
-![Version: 1.22.0](https://img.shields.io/badge/Version-1.22.0-informational?style=flat-square) ![AppVersion: 9.2.0](https://img.shields.io/badge/AppVersion-9.2.0-informational?style=flat-square)
+![Version: 2.0.0](https://img.shields.io/badge/Version-2.0.0-informational?style=flat-square) ![AppVersion: 9.2.0](https://img.shields.io/badge/AppVersion-9.2.0-informational?style=flat-square)
 
 Valkey chart with preconfigured settings
 
@@ -84,7 +84,7 @@ Valkey chart with preconfigured settings
 | valkey.persistence.enabled | bool | `true` |  |
 | valkey.persistence.keepOnUninstall | bool | `false` |  |
 | valkey.persistence.size | string | `"1Gi"` |  |
-| valkey.persistence.storageClass | string | `"local-path"` |  |
+| valkey.persistence.storageClass | string | `"local-storage"` |  |
 | valkey.readinessProbe.customProbe.failureThreshold | int | `3` |  |
 | valkey.readinessProbe.customProbe.periodSeconds | int | `10` |  |
 | valkey.readinessProbe.customProbe.tcpSocket.port | int | `6379` |  |

@@ -55,7 +55,7 @@ cluster:
   # -- Default storage size
   storage:
     size: 10Gi
-    storageClass: local-path
+    storageClass: local-storage
 
     # -- Enable resizing existing PVCs in-place (leave null for CNPG default true; set false for StorageClasses that do not support expansion)
     resizeInUseVolumes: null
@@ -63,7 +63,7 @@ cluster:
   walStorage:
     enabled: true
     size: 2Gi
-    storageClass: local-path
+    storageClass: local-storage
 
     # -- Enable resizing existing WAL PVCs in-place (leave null for CNPG default true)
     resizeInUseVolumes: null

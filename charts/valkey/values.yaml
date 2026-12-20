@@ -36,7 +36,7 @@ valkey:
   persistence:
     enabled: true
     size: 1Gi
-    storageClass: local-path
+    storageClass: local-storage
     accessModes:
       - ReadWriteOnce
     keepOnUninstall: false
