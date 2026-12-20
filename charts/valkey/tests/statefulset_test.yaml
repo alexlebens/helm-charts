@@ -126,7 +126,7 @@ tests:
       - equal:
           path: spec.template.spec.containers[0].readinessProbe.tcpSocket.port
           value: 6379
-      - isNull:
+      - notExists:
           path: spec.template.spec.containers[0].livenessProbe.exec
-      - isNull:
+      - notExists:
           path: spec.template.spec.containers[0].readinessProbe.exec
