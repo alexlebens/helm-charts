@@ -15,6 +15,48 @@ setup() {
   assert_output --partial "Usage: mise run gitea:detect-charts"
 }
 
+@test "gitea:detect-charts: --mode release detects all untagged charts across commits" {
+  local tmp_repo="${BATS_TEST_TMPDIR}/repo"
+  local out_file="${BATS_TEST_TMPDIR}/github_output"
+  mkdir -p "${tmp_repo}/.mise/lib" "${tmp_repo}/charts/alpha" "${tmp_repo}/charts/beta" "${tmp_repo}/charts/gamma"
+  cp "${PROJECT_ROOT}/.mise/lib/log.sh" "${tmp_repo}/.mise/lib/log.sh"
+  cat > "${tmp_repo}/charts/alpha/Chart.yaml" <<'EOF'
+apiVersion: v2
+name: alpha
+version: 1.0.0
+EOF
+  cat > "${tmp_repo}/charts/beta/Chart.yaml" <<'EOF'
+apiVersion: v2
+name: beta
+version: 2.0.0
+EOF
+  cat > "${tmp_repo}/charts/gamma/Chart.yaml" <<'EOF'
+apiVersion: v2
+name: gamma
+version: 1.5.0
+EOF
+
+  git -C "${tmp_repo}" init -q -b main
+  git -C "${tmp_repo}" config user.name "Test"
+  git -C "${tmp_repo}" config user.email "test@example.com"
+  git -C "${tmp_repo}" add -A
+  git -C "${tmp_repo}" commit -q -m "initial"
+  git -C "${tmp_repo}" tag "alpha-1.0.0"
+
+  # Second commit touches only beta; gamma remains untagged from earlier commit
+  echo "# note" >> "${tmp_repo}/charts/beta/Chart.yaml"
+  git -C "${tmp_repo}" add -A
+  git -C "${tmp_repo}" commit -q -m "touch beta"
+
+  run env MISE_PROJECT_ROOT="${tmp_repo}" EVENT_NAME="workflow_run" GITHUB_OUTPUT="${out_file}" \
+    "${PROJECT_ROOT}/.mise/tasks/gitea/detect-charts" --mode release
+  assert_success
+  assert_output --partial "Targeted charts: beta gamma"
+  run grep '^matrix=' "${out_file}"
+  assert_success
+  assert_output 'matrix=["beta","gamma"]'
+}
+
 # -----------------------------------------------------------------------------
 # check-chart
 # -----------------------------------------------------------------------------

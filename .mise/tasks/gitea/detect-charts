@@ -61,22 +61,18 @@ if [ "${EVENT_NAME}" = "workflow_dispatch" ]; then
     mapfile -t CHARTS < <(find charts -mindepth 1 -maxdepth 1 -type d -exec basename {} \;)
   fi
 elif [ "${MODE}" = "release" ] || [ "${EVENT_NAME}" = "workflow_run" ]; then
-  if [ -n "${EVENT_BEFORE}" ] && [ "${EVENT_BEFORE}" != "0000000000000000000000000000000000000000" ]; then
-    log_info "Diffing event.before (${EVENT_BEFORE}..HEAD) ..."
-    GIT_DIFF=$(git diff --name-only "${EVENT_BEFORE}..HEAD" | grep -E "^charts/" || true)
-  else
-    log_info "Diffing HEAD^1..HEAD ..."
-    GIT_DIFF=$(git diff --name-only HEAD^1 HEAD | grep -E "^charts/" || true)
-  fi
-
-  if [ -n "${GIT_DIFF}" ]; then
-    for path in ${GIT_DIFF}; do
-      c=$(echo "${path}" | awk -F '/' '{print $2}')
-      if [ -n "$c" ] && [ -f "charts/${c}/Chart.yaml" ]; then
-        CHARTS+=("$c")
-      fi
-    done
-  fi
+  log_info "Checking for unreleased chart versions (missing <name>-<version> git tags) ..."
+  for chart_yaml in charts/*/Chart.yaml; do
+    [ -f "${chart_yaml}" ] || continue
+    c=$(basename "$(dirname "${chart_yaml}")")
+    chart_name=$(yq '.name' "${chart_yaml}")
+    chart_version=$(yq '.version' "${chart_yaml}")
+    tag="${chart_name}-${chart_version}"
+    if ! git rev-parse -q --verify "refs/tags/${tag}" >/dev/null 2>&1; then
+      log_info "Unreleased chart detected: ${c} (missing tag ${tag})"
+      CHARTS+=("${c}")
+    fi
+  done
 else
   # Mode: test (PR / Push diff against base branch)
   log_info "Resolving diff target against ${BASE_BRANCH} ..."
