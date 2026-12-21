@@ -1,6 +1,6 @@
 apiVersion: v2
 name: postgres-cluster
-version: 10.0.0
+version: 10.1.0
 description: Cloudnative-pg Cluster
 keywords:
   - database

@@ -130,3 +130,19 @@ tests:
           path: spec.template.spec.containers[0].livenessProbe.exec
       - notExists:
           path: spec.template.spec.containers[0].readinessProbe.exec
+
+  - it: should pin valkey pods to control-plane nodes by default
+    template: charts/valkey/templates/statefulset.yaml
+    asserts:
+      - equal:
+          path: spec.template.spec.nodeSelector["node-role.kubernetes.io/control-plane"]
+          value: ""
+      - equal:
+          path: spec.template.spec.tolerations[0].key
+          value: node-role.kubernetes.io/control-plane
+      - equal:
+          path: spec.template.spec.tolerations[0].operator
+          value: Exists
+      - equal:
+          path: spec.template.spec.tolerations[0].effect
+          value: PreferNoSchedule

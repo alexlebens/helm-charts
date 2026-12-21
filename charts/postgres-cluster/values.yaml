@@ -131,6 +131,12 @@ cluster:
   affinity:
     enablePodAntiAffinity: true
     topologyKey: kubernetes.io/hostname
+    nodeSelector:
+      node-role.kubernetes.io/control-plane: ""
+    tolerations:
+      - key: node-role.kubernetes.io/control-plane
+        operator: Exists
+        effect: PreferNoSchedule
 
   # -- Pod topology spread constraints for scheduling across zones/hosts
   topologySpreadConstraints: []

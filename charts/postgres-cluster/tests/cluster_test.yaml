@@ -706,3 +706,18 @@ tests:
       - equal:
           path: spec.managed.roles[0].name
           value: app_readonly
+
+  - it: should pin postgres instances to control-plane nodes by default
+    asserts:
+      - equal:
+          path: spec.affinity.nodeSelector["node-role.kubernetes.io/control-plane"]
+          value: ""
+      - equal:
+          path: spec.affinity.tolerations[0].key
+          value: node-role.kubernetes.io/control-plane
+      - equal:
+          path: spec.affinity.tolerations[0].operator
+          value: Exists
+      - equal:
+          path: spec.affinity.tolerations[0].effect
+          value: PreferNoSchedule
