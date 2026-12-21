@@ -33,6 +33,9 @@ client:
   # -- Skip consent screen
   skipConsent: true
 
+  # -- Require users to re-authenticate with their passkey even with an active Pocket ID session
+  requiresReauthentication: false
+
   # -- Allowed user groups
   allowedUserGroups:
     - name: user

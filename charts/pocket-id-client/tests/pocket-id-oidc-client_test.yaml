@@ -30,6 +30,8 @@ tests:
       - equal:
           path: spec.skipConsent
           value: true
+      - notExists:
+          path: spec.requiresReauthentication
       - equal:
           path: spec.allowedUserGroups[0].name
           value: user
@@ -186,3 +188,12 @@ tests:
       - equal:
           path: spec.notes
           value: Preferred notes
+
+  - it: should set requiresReauthentication when client.requiresReauthentication is true
+    set:
+      client:
+        requiresReauthentication: true
+    asserts:
+      - equal:
+          path: spec.requiresReauthentication
+          value: true

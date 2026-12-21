@@ -39,6 +39,9 @@
         "skipConsent": {
           "type": "boolean"
         },
+        "requiresReauthentication": {
+          "type": "boolean"
+        },
         "allowedUserGroups": {
           "type": "array",
           "items": {

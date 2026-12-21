@@ -18,6 +18,9 @@ spec:
   {{- end }}
   pkceEnabled: {{ .Values.client.pkceEnabled }}
   skipConsent: {{ .Values.client.skipConsent }}
+  {{- if .Values.client.requiresReauthentication }}
+  requiresReauthentication: true
+  {{- end }}
   allowedUserGroups:
     {{- range .Values.client.allowedUserGroups }}
     - name: {{ .name }}

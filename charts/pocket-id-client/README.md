@@ -1,6 +1,6 @@
 # pocket-id-client
 
-![Version: 1.0.1](https://img.shields.io/badge/Version-1.0.1-informational?style=flat-square) ![Type: application](https://img.shields.io/badge/Type-application-informational?style=flat-square)
+![Version: 1.1.0](https://img.shields.io/badge/Version-1.1.0-informational?style=flat-square) ![Type: application](https://img.shields.io/badge/Type-application-informational?style=flat-square)
 
 Pocket ID OIDC Client
 
@@ -20,7 +20,7 @@ Pocket ID OIDC Client
 
 | Key | Type | Default | Description |
 |-----|------|---------|-------------|
-| client | object | `{"allowedUserGroups":[{"name":"user","namespace":"pocket-id-operator"}],"callbackUrls":[],"clientID":"","clientSecretRefKey":"","clientSecretRefName":"","description":"","displayName":"","isPublic":false,"launchUrl":"","logo":{"darkLogoUrl":"","enabled":true,"logoUrl":"","selfhstDarkLogo":false,"selfhstLogoName":""},"notes":"","pkceEnabled":true,"skipConsent":true}` | PocketIDOIDCClient CRD configuration |
+| client | object | `{"allowedUserGroups":[{"name":"user","namespace":"pocket-id-operator"}],"callbackUrls":[],"clientID":"","clientSecretRefKey":"","clientSecretRefName":"","description":"","displayName":"","isPublic":false,"launchUrl":"","logo":{"darkLogoUrl":"","enabled":true,"logoUrl":"","selfhstDarkLogo":false,"selfhstLogoName":""},"notes":"","pkceEnabled":true,"requiresReauthentication":false,"skipConsent":true}` | PocketIDOIDCClient CRD configuration |
 | client.allowedUserGroups | list | `[{"name":"user","namespace":"pocket-id-operator"}]` | Allowed user groups |
 | client.callbackUrls | list | `[]` | Callback URLs for the OIDC flow. If empty in oauth mode, auto-generated as [<launchUrl>/oauth2/callback]. In oidc mode, must be specified. |
 | client.clientID | string | `""` | Client ID (UUID). If empty, a deterministic UUID is generated from release name + namespace. For grandfathered deployments, set this to the existing UUID. |
@@ -38,6 +38,7 @@ Pocket ID OIDC Client
 | client.logo.selfhstLogoName | string | `""` | Name of the icon on selfhst/icons (e.g. "tube-archivist", "sonarr"). If empty and logoUrl is empty, defaults to the namespace name. |
 | client.notes | string | `""` | Notes shown in Pocket ID (maps to spec.notes in pocket-id-operator v1.0.0+) |
 | client.pkceEnabled | bool | `true` | Enable PKCE |
+| client.requiresReauthentication | bool | `false` | Require users to re-authenticate with their passkey even with an active Pocket ID session |
 | client.skipConsent | bool | `true` | Skip consent screen |
 | externalSecret | object | `{"clientIdKey":"","clientSecretKey":"","enabled":true,"extraData":[],"secretName":"","secretPath":"","secretPathPrefix":"/cl01tl/pocket-id/oidc","storeName":"openbao"}` | ExternalSecret configuration for pulling credentials from OpenBao |
 | externalSecret.clientIdKey | string | `""` | Override individual secret key names (oidc mode only) |
