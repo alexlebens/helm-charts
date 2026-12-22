@@ -27,9 +27,9 @@ repos:
         entry: mise exec -- shellcheck
         language: system
         files: ^(\.gitea/scripts/.*\.sh|charts/.*/scripts/.*\.sh|\.mise/(lib/.*\.sh|tasks/.*))$
-      - id: jactionlint
-        name: jactionlint
-        entry: mise exec -- jactionlint --profile correctness
+      - id: arbitre
+        name: arbitre
+        entry: mise exec -- arbitre --profile correctness
         language: system
         files: ^\.gitea/workflows/.*\.ya?ml$
         args:
