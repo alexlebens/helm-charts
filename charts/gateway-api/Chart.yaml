@@ -1,6 +1,6 @@
 apiVersion: v2
 name: gateway-api
-version: 1.0.0
+version: 1.0.1
 description: Kubernetes Gateway API CRDs (standard and experimental channels)
 keywords:
   - gateway-api
@@ -20,4 +20,4 @@ maintainers:
 dependencies: []
 icon: https://cdn.jsdelivr.net/gh/selfhst/icons@main/png/kubernetes.png
 # renovate: datasource=github-releases depName=kubernetes-sigs/gateway-api
-appVersion: v1.7.0
+appVersion: v1.7.1
