@@ -27,7 +27,7 @@ tests:
       channel: experimental
     asserts:
       - hasDocuments:
-          count: 16
+          count: 18
       - equal:
           path: metadata.annotations["gateway.networking.k8s.io/channel"]
           value: experimental
