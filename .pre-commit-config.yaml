@@ -27,6 +27,7 @@ repos:
         name: shellcheck
         entry: mise exec -- shellcheck
         language: system
+        types: [shell]
         files: ^(\.gitea/scripts/.*\.sh|charts/.*/scripts/.*\.sh|\.mise/(lib/.*\.sh|tasks/.*))$
       - id: arbitre
         name: arbitre

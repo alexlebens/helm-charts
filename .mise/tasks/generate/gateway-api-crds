@@ -1,0 +1,84 @@
+#!/usr/bin/env python3
+"""Sync Gateway API CRD bundles into charts/gateway-api/files/ matching Chart.yaml appVersion."""
+
+from __future__ import annotations
+
+import re
+import shutil
+import sys
+import urllib.request
+from pathlib import Path
+
+CHART_DIR = Path(__file__).resolve().parents[3] / "charts" / "gateway-api"
+CHART_YAML = CHART_DIR / "Chart.yaml"
+FILES_DIR = CHART_DIR / "files"
+TEST_YAML = CHART_DIR / "tests" / "custom-resource-definition_test.yaml"
+README_MD = CHART_DIR / "README.md"
+
+BASE_URL = "https://github.com/kubernetes-sigs/gateway-api/releases/download"
+
+
+def read_app_version() -> str:
+    text = CHART_YAML.read_text(encoding="utf-8")
+    match = re.search(r'(?m)^appVersion:\s*"?([^"\s]+)"?\s*$', text)
+    if not match:
+        sys.exit(f"Could not find appVersion in {CHART_YAML}")
+    return match.group(1)
+
+
+def sync_channel(channel: str, version: str) -> list[str]:
+    url = f"{BASE_URL}/{version}/{channel}-install.yaml"
+    print(f">> Fetching {url} ...")
+    with urllib.request.urlopen(url, timeout=60) as resp:  # noqa: S310
+        raw = resp.read().decode("utf-8")
+
+    out_dir = FILES_DIR / channel
+    if out_dir.exists():
+        shutil.rmtree(out_dir)
+    out_dir.mkdir(parents=True, exist_ok=True)
+
+    docs = [d.strip() for d in re.split(r"(?m)^---\s*$", raw) if d.strip()]
+    written: list[str] = []
+    idx = 0
+    for doc in docs:
+        if not re.search(r"(?m)^kind:\s*\S+", doc):
+            continue
+        idx += 1
+        kind_m = re.search(r"(?m)^kind:\s*(\S+)", doc)
+        name_m = re.search(r'(?m)^  name:\s*"?([^\s"]+)"?', doc)
+        kind = kind_m.group(1).lower() if kind_m else "resource"
+        name = name_m.group(1).lower() if name_m else f"doc-{idx}"
+        compact = "\n".join(line for line in doc.splitlines() if not re.match(r"^\s*#", line)) + "\n"
+        out_path = out_dir / f"{idx:02d}-{kind}-{name}.yaml"
+        out_path.write_text(compact, encoding="utf-8")
+        written.append(out_path.name)
+
+    print(f"   Wrote {len(written)} file(s) to {out_dir.relative_to(CHART_DIR.parents[1])}")
+    return written
+
+
+def update_test_version(version: str) -> None:
+    if not TEST_YAML.is_file():
+        return
+    text = TEST_YAML.read_text(encoding="utf-8")
+    updated = re.sub(
+        r'(path:\s*metadata\.annotations\["gateway\.networking\.k8s\.io/bundle-version"\]\s*\n\s*value:\s*)v[0-9]+\.[0-9]+\.[0-9]+[^\s]*',
+        rf"\g<1>{version}",
+        text,
+    )
+    if updated != text:
+        TEST_YAML.write_text(updated, encoding="utf-8")
+        print(f"   Updated bundle-version assertions in {TEST_YAML.name} -> {version}")
+
+
+def main() -> None:
+    version = read_app_version()
+    print(f">> Syncing Gateway API CRDs for appVersion: {version}")
+    for channel in ("standard", "experimental"):
+        sync_channel(channel, version)
+    update_test_version(version)
+    print(">> Done.")
+
+
+if __name__ == "__main__":
+    main()

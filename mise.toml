@@ -58,6 +58,10 @@ run = ".mise/tasks/check/chart"
 description = "Generate markdown documentation for Helm charts using helm-docs"
 run = ".mise/tasks/generate/docs"
 
+[tasks."generate:gateway-api-crds"]
+description = "Sync Gateway API CRD bundles into charts/gateway-api/files/ matching appVersion"
+run = ".mise/tasks/generate/gateway-api-crds"
+
 [tasks."schemas:generate"]
 description = "Generate JSON schemas from upstream CRDs using openapi2jsonschema"
 run = ".mise/tasks/generate/schemas"

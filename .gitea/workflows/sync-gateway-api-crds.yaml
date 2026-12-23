@@ -1,0 +1,100 @@
+name: sync-gateway-api-crds
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+on:
+  pull_request:
+    types:
+      - opened
+      - synchronize
+      - reopened
+    branches:
+      - "main"
+    paths:
+      - "charts/gateway-api/Chart.yaml"
+      - "charts/gateway-api/files/**"
+  workflow_dispatch:
+
+env:
+  GIT_AUTHOR_NAME: "Gitea Actions"
+  GIT_AUTHOR_EMAIL: "actions@alexlebens.dev"
+
+jobs:
+  sync-gateway-api-crds:
+    runs-on: ubuntu-runner
+    steps:
+      - name: Verify Head Branch Exists
+        id: check-branch
+        if: github.event_name == 'pull_request'
+        env:
+          HEAD_REF: ${{ github.head_ref }}
+          GIT_TOKEN: ${{ secrets.GIT_TOKEN }}
+          SERVER_URL: ${{ gitea.server_url }}
+          REPOSITORY: ${{ gitea.repository }}
+        run: |
+          SCHEME="${SERVER_URL%%://*}"
+          HOST="${SERVER_URL#*://}"
+          if git ls-remote --exit-code --heads "${SCHEME}://${GIT_TOKEN}@${HOST%/}/${REPOSITORY}.git" "refs/heads/${HEAD_REF}" > /dev/null 2>&1; then
+            echo "exists=true" >> "${GITHUB_OUTPUT}"
+          else
+            echo "exists=false" >> "${GITHUB_OUTPUT}"
+            echo "::notice::Head branch '${HEAD_REF}' no longer exists (PR likely already merged or closed). Skipping sync."
+          fi
+
+      - name: Checkout
+        if: github.event_name == 'workflow_dispatch' || steps.check-branch.outputs.exists == 'true'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.head_ref || github.ref_name }}
+          fetch-depth: 0
+
+      - name: Setup Tools (mise)
+        if: github.event_name == 'workflow_dispatch' || steps.check-branch.outputs.exists == 'true'
+        run: mise install
+
+      - name: Sync Gateway API CRDs
+        if: github.event_name == 'workflow_dispatch' || steps.check-branch.outputs.exists == 'true'
+        run: mise run generate:gateway-api-crds
+
+      - name: Check for CRD Changes
+        id: git-diff
+        if: github.event_name == 'workflow_dispatch' || steps.check-branch.outputs.exists == 'true'
+        run: |
+          if [ -n "$(git status --porcelain 'charts/gateway-api/files' 'charts/gateway-api/tests')" ]; then
+            echo "changed=true" >> "${GITHUB_OUTPUT}"
+            echo ">> Detected updated Gateway API CRDs:"
+            git status --short 'charts/gateway-api/files' 'charts/gateway-api/tests'
+          else
+            echo "changed=false" >> "${GITHUB_OUTPUT}"
+            echo ">> Gateway API CRDs are already up to date."
+          fi
+
+      - name: Commit and Push CRDs (Renovate PRs)
+        if:
+          github.event_name == 'pull_request' && steps.check-branch.outputs.exists == 'true' &&
+          steps.git-diff.outputs.changed == 'true' && startsWith(github.head_ref, 'renovate/')
+        env:
+          HEAD_REF: ${{ github.head_ref }}
+          GIT_TOKEN: ${{ secrets.GIT_TOKEN }}
+          SERVER_URL: ${{ gitea.server_url }}
+          REPOSITORY: ${{ gitea.repository }}
+        run: |
+          echo ">> Committing updated Gateway API CRDs to ${HEAD_REF}..."
+          git config user.name "${GIT_AUTHOR_NAME}"
+          git config user.email "${GIT_AUTHOR_EMAIL}"
+          git add charts/gateway-api/files charts/gateway-api/tests
+          git commit -m "chore(gateway-api): sync CRDs with Chart.yaml appVersion"
+          SCHEME="${SERVER_URL%%://*}"
+          HOST="${SERVER_URL#*://}"
+          git push "${SCHEME}://${GIT_TOKEN}@${HOST%/}/${REPOSITORY}.git" "HEAD:${HEAD_REF}"
+
+      - name: Verify CRDs (Non-Renovate PRs)
+        if:
+          github.event_name == 'pull_request' && steps.check-branch.outputs.exists == 'true' &&
+          steps.git-diff.outputs.changed == 'true' && !startsWith(github.head_ref, 'renovate/')
+        run: |
+          echo "::error::Gateway API CRDs do not match Chart.yaml appVersion. Run 'mise run generate:gateway-api-crds' and commit."
+          git status --short charts/gateway-api/files charts/gateway-api/tests
+          exit 1
