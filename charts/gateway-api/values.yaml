@@ -1,0 +1,5 @@
+# -- Enable rendering of Gateway API CRDs and safe-upgrades admission policies
+enabled: true
+
+# -- Release channel to install: "standard" or "experimental"
+channel: standard

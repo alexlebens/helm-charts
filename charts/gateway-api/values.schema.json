@@ -1,0 +1,16 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "gateway-api values",
+  "type": "object",
+  "properties": {
+    "enabled": {
+      "type": "boolean",
+      "description": "Enable rendering of Gateway API CRDs and safe-upgrades admission policies"
+    },
+    "channel": {
+      "type": "string",
+      "enum": ["standard", "experimental"],
+      "description": "Gateway API release channel to install"
+    }
+  }
+}

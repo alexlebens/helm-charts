@@ -1,0 +1,15 @@
+{{- if .Values.enabled }}
+{{- $channel := .Values.channel | default "standard" }}
+{{- $pattern := "" }}
+{{- if eq $channel "experimental" }}
+{{- $pattern = "files/experimental/*.yaml" }}
+{{- else if eq $channel "standard" }}
+{{- $pattern = "files/standard/*.yaml" }}
+{{- else }}
+{{- fail (printf "Unsupported gateway-api channel %q (expected \"standard\" or \"experimental\")" $channel) }}
+{{- end }}
+{{- range $path, $_ := .Files.Glob $pattern }}
+---
+{{ $.Files.Get $path }}
+{{- end }}
+{{- end }}

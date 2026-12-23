@@ -1,0 +1,23 @@
+apiVersion: v2
+name: gateway-api
+version: 1.0.0
+description: Kubernetes Gateway API CRDs (standard and experimental channels)
+keywords:
+  - gateway-api
+  - crds
+  - networking
+  - kubernetes
+home: https://gitea.alexlebens.dev/alexlebens/helm-charts/src/branch/main/charts/gateway-api
+sources:
+  - https://gitea.alexlebens.dev/alexlebens/helm-charts
+  - https://github.com/kubernetes-sigs/gateway-api
+annotations:
+  artifacthub.io/links: |
+    - name: source
+      url: https://gitea.alexlebens.dev/alexlebens/helm-charts/src/branch/main/charts/gateway-api
+maintainers:
+  - name: alexlebens
+dependencies: []
+icon: https://cdn.jsdelivr.net/gh/selfhst/icons@main/png/kubernetes.png
+# renovate: datasource=github-releases depName=kubernetes-sigs/gateway-api
+appVersion: v1.7.0

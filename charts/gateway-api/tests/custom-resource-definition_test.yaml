@@ -1,0 +1,45 @@
+suite: test gateway-api custom-resource-definition
+templates:
+  - custom-resource-definition.yaml
+tests:
+  - it: renders standard channel CRDs and safe-upgrades policy by default
+    asserts:
+      - hasDocuments:
+          count: 12
+      - isKind:
+          of: CustomResourceDefinition
+        documentIndex: 7
+      - equal:
+          path: metadata.name
+          value: tcproutes.gateway.networking.k8s.io
+        documentIndex: 7
+      - equal:
+          path: metadata.annotations["gateway.networking.k8s.io/channel"]
+          value: standard
+        documentIndex: 7
+      - equal:
+          path: metadata.annotations["gateway.networking.k8s.io/bundle-version"]
+          value: v1.7.0
+        documentIndex: 7
+
+  - it: renders experimental channel CRDs when channel is experimental
+    set:
+      channel: experimental
+    asserts:
+      - hasDocuments:
+          count: 16
+      - equal:
+          path: metadata.annotations["gateway.networking.k8s.io/channel"]
+          value: experimental
+        documentIndex: 0
+      - equal:
+          path: metadata.annotations["gateway.networking.k8s.io/bundle-version"]
+          value: v1.7.0
+        documentIndex: 0
+
+  - it: renders nothing when disabled
+    set:
+      enabled: false
+    asserts:
+      - hasDocuments:
+          count: 0

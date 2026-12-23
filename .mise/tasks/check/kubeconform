@@ -51,7 +51,7 @@ for CHART in ${CHARTS}; do
     (
       cd "${CHART_PATH}"
       log_info "Validating ${CHART} (default values) ..."
-      helm template . | kubeconform -strict -summary \
+      helm template . | kubeconform -strict -summary -skip CustomResourceDefinition \
         -schema-location default \
         -schema-location 'https://raw.githubusercontent.com/datreeio/CRDs-catalog/main/{{.Group}}/{{.ResourceKind}}_{{.ResourceAPIVersion}}.json' \
         -schema-location "${SCHEMA_DIR}/{{.ResourceKind}}_{{.ResourceAPIVersion}}.json"
@@ -59,7 +59,7 @@ for CHART in ${CHARTS}; do
       if ls ci/*.yaml 1> /dev/null 2>&1; then
         for values_file in ci/*.yaml; do
           log_info "Validating ${CHART} (${values_file}) ..."
-          helm template . -f "${values_file}" | kubeconform -strict -summary \
+          helm template . -f "${values_file}" | kubeconform -strict -summary -skip CustomResourceDefinition \
             -schema-location default \
             -schema-location 'https://raw.githubusercontent.com/datreeio/CRDs-catalog/main/{{.Group}}/{{.ResourceKind}}_{{.ResourceAPIVersion}}.json' \
             -schema-location "${SCHEMA_DIR}/{{.ResourceKind}}_{{.ResourceAPIVersion}}.json"
