@@ -19,7 +19,7 @@ tests:
         documentIndex: 7
       - equal:
           path: metadata.annotations["gateway.networking.k8s.io/bundle-version"]
-          value: v1.7.0
+          value: v1.7.1
         documentIndex: 7
 
   - it: renders experimental channel CRDs when channel is experimental
@@ -34,7 +34,7 @@ tests:
         documentIndex: 0
       - equal:
           path: metadata.annotations["gateway.networking.k8s.io/bundle-version"]
-          value: v1.7.0
+          value: v1.7.1
         documentIndex: 0
 
   - it: renders nothing when disabled
