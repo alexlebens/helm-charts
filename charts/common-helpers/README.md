@@ -1,6 +1,6 @@
 # common-helpers
 
-![Version: 2.1.0](https://img.shields.io/badge/Version-2.1.0-informational?style=flat-square)
+![Version: 3.0.0](https://img.shields.io/badge/Version-3.0.0-informational?style=flat-square)
 
 Common Helpers
 
@@ -20,8 +20,9 @@ Common Helpers
 
 | Key | Type | Default | Description |
 |-----|------|---------|-------------|
-| global | object | `{"blackboxUrl":"blackbox.blackbox.svc.cluster.local:9115","domain":".alexlebens.dev","iconUrl":"https://cdn.jsdelivr.net/gh/selfhst/icons/webp/","tailscaleDomain":".boreal-beaufort.ts.net"}` | Global configuration accessible across charts |
+| global | object | `{"blackboxUrl":"blackbox.blackbox.svc.cluster.local:9115","cluster":"cl01tl","domain":".alexlebens.dev","iconUrl":"https://cdn.jsdelivr.net/gh/selfhst/icons/webp/","tailscaleDomain":".boreal-beaufort.ts.net"}` | Global configuration accessible across charts |
 | global.blackboxUrl | string | `"blackbox.blackbox.svc.cluster.local:9115"` | Default in-cluster blackbox prober URL |
+| global.cluster | string | `"cl01tl"` | Default cluster name (matching prober becomes internal) |
 | global.domain | string | `".alexlebens.dev"` | Default base domain |
 | global.iconUrl | string | `"https://cdn.jsdelivr.net/gh/selfhst/icons/webp/"` | Base URL for dashboard and application icons |
 | global.tailscaleDomain | string | `".boreal-beaufort.ts.net"` | Default tailscale domain |
@@ -31,7 +32,7 @@ Common Helpers
 | grafanaDashboard.instanceSelector | object | `{"matchLabels":{"app":"grafana-main"}}` | Label selector matching the target Grafana instance |
 | grafanaDashboard.namespace | string | `"grafana-operator"` | Target namespace for GrafanaDashboard resources |
 | grafanaDashboard.resyncPeriod | string | `"6h"` | How often Grafana Operator reconciles dashboards |
-| probe | object | `{"clusterProbe":"cl01tl","external":"","externalProbes":[{"host":"blackbox-cl02tl","name":"cl02tl"},"ps08rp","ps09rp"],"internal":""}` | Configure default probes for internal and external endpoints |
+| probe | object | `{"external":"","internal":"","probers":[{"host":"blackbox-cl01tl","name":"cl01tl"},{"host":"blackbox-cl02tl","name":"cl02tl"},{"host":"ps08rp","name":"ps08rp"},{"host":"ps09rp","name":"ps09rp"}]}` | Configure default probes for internal and external endpoints |
 | probe.internal | string | `""` | Internal and external endpoints |
 
 ----------------------------------------------

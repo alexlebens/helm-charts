@@ -1,46 +1,36 @@
-{{- if $.Values.probe.internal }}
-apiVersion: monitoring.coreos.com/v1
-kind: Probe
-metadata:
-  name: blackbox-{{ $.Values.probe.clusterProbe }}-{{ $.Release.Namespace }}-http-2xx
-  namespace: {{ $.Release.Namespace }}
-  labels:
-    app.kubernetes.io/name: blackbox-{{ $.Values.probe.clusterProbe }}-{{ $.Release.Namespace }}-http-2xx
-    {{- include "custom.labels" $ | nindent 4 }}
-spec:
-  prober:
-    url: {{ include "custom.blackboxUrl" . }}
-  module: http_2xx
-  targets:
-    staticConfig:
-      static:
-        - {{ $.Values.probe.internal }}
+{{- $cluster := include "custom.cluster" $ }}
+{{- range $prober := $.Values.probe.probers }}
+{{- $type := $prober.type | default (ternary "internal" "external" (eq $prober.name $cluster)) }}
+{{- $target := "" }}
+{{- $url := "" }}
+{{- if eq $type "internal" }}
+  {{- $target = $.Values.probe.internal }}
+  {{- $url = include "custom.blackboxUrl" $ }}
+{{- else if eq $type "external" }}
+  {{- $target = $.Values.probe.external }}
+  {{- $host := default $prober.name $prober.host }}
+  {{- $url = $host }}
+  {{- if not (contains ":" $host) }}
+    {{- $url = printf "%s%s:9115" $host (include "custom.domain" $) }}
+  {{- end }}
 {{- end }}
-
-{{- if $.Values.probe.external }}
-{{- range $prober := $.Values.probe.externalProbes }}
-{{- $name := $prober }}
-{{- $host := $prober }}
-{{- if kindIs "map" $prober }}
-  {{- $name = $prober.name }}
-  {{- $host = default $prober.name $prober.host }}
-{{- end }}
+{{- if $target }}
 ---
 apiVersion: monitoring.coreos.com/v1
 kind: Probe
 metadata:
-  name: blackbox-{{ $name }}-{{ $.Release.Namespace }}-http-2xx
+  name: blackbox-{{ $prober.name }}-{{ $.Release.Namespace }}-http-2xx
   namespace: {{ $.Release.Namespace }}
   labels:
-    app.kubernetes.io/name: blackbox-{{ $name }}-{{ $.Release.Namespace }}-http-2xx
+    app.kubernetes.io/name: blackbox-{{ $prober.name }}-{{ $.Release.Namespace }}-http-2xx
     {{- include "custom.labels" $ | nindent 4 }}
 spec:
   prober:
-    url: {{ $host }}{{ include "custom.domain" $ }}:9115
+    url: {{ $url }}
   module: http_2xx
   targets:
     staticConfig:
       static:
-        - {{ $.Values.probe.external }}
+        - {{ $target }}
 {{- end }}
 {{- end }}

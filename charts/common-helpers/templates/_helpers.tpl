@@ -14,6 +14,13 @@ app.kubernetes.io/part-of: {{ .Release.Name }}
 {{- end }}
 
 {{/*
+Cluster name
+*/}}
+{{- define "custom.cluster" -}}
+{{ ((.Values.global).cluster) | default "cl01tl" }}
+{{- end -}}
+
+{{/*
 Domain
 */}}
 {{- define "custom.domain" -}}

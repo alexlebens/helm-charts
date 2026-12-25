@@ -62,11 +62,47 @@ tests:
       probe:
         internal: https://app.internal
         external: https://app.example.com
-        externalProbes:
-          - only
+        probers:
+          - name: cl01tl
+          - name: only
     asserts:
       - hasDocuments:
           count: 2
+
+  - it: should flip internal and external probers when global.cluster is cl02tl
+    set:
+      global:
+        cluster: cl02tl
+      probe:
+        internal: https://app.internal
+        external: https://app.example.com
+    asserts:
+      - hasDocuments:
+          count: 4
+      - equal:
+          path: metadata.name
+          value: blackbox-cl01tl-ns-http-2xx
+        documentIndex: 0
+      - equal:
+          path: spec.prober.url
+          value: blackbox-cl01tl.alexlebens.dev:9115
+        documentIndex: 0
+      - equal:
+          path: spec.targets.staticConfig.static[0]
+          value: https://app.example.com
+        documentIndex: 0
+      - equal:
+          path: metadata.name
+          value: blackbox-cl02tl-ns-http-2xx
+        documentIndex: 1
+      - equal:
+          path: spec.prober.url
+          value: blackbox.blackbox.svc.cluster.local:9115
+        documentIndex: 1
+      - equal:
+          path: spec.targets.staticConfig.static[0]
+          value: https://app.internal
+        documentIndex: 1
 
   - it: should respect global domain overrides
     set:

@@ -5,6 +5,9 @@
     "global": {
       "type": "object",
       "properties": {
+        "cluster": {
+          "type": "string"
+        },
         "domain": {
           "type": "string"
         },
@@ -22,29 +25,23 @@
     "probe": {
       "type": "object",
       "properties": {
-        "clusterProbe": {
-          "type": "string"
-        },
-        "externalProbes": {
+        "probers": {
           "type": "array",
           "items": {
-            "oneOf": [
-              {
+            "type": "object",
+            "required": ["name"],
+            "properties": {
+              "name": {
                 "type": "string"
               },
-              {
-                "type": "object",
-                "required": ["name"],
-                "properties": {
-                  "name": {
-                    "type": "string"
-                  },
-                  "host": {
-                    "type": "string"
-                  }
-                }
+              "host": {
+                "type": "string"
+              },
+              "type": {
+                "type": "string",
+                "enum": ["internal", "external"]
               }
-            ]
+            }
           }
         },
         "internal": {

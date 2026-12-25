@@ -1,5 +1,8 @@
 # -- Global configuration accessible across charts
 global:
+  # -- Default cluster name (matching prober becomes internal)
+  cluster: "cl01tl"
+
   # -- Default base domain
   domain: ".alexlebens.dev"
 
@@ -14,12 +17,15 @@ global:
 
 # -- Configure default probes for internal and external endpoints
 probe:
-  clusterProbe: "cl01tl"
-  externalProbes:
+  probers:
+    - name: "cl01tl"
+      host: "blackbox-cl01tl"
     - name: "cl02tl"
       host: "blackbox-cl02tl"
-    - "ps08rp"
-    - "ps09rp"
+    - name: "ps08rp"
+      host: "ps08rp"
+    - name: "ps09rp"
+      host: "ps09rp"
 
   # -- Internal and external endpoints
   internal: ""
