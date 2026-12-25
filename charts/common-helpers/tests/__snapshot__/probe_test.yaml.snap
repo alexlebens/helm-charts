@@ -23,6 +23,24 @@ should match the snapshot with internal and external probes:
     metadata:
       labels:
         app.kubernetes.io/instance: app
+        app.kubernetes.io/name: blackbox-cl02tl-ns-http-2xx
+        app.kubernetes.io/part-of: app
+      name: blackbox-cl02tl-ns-http-2xx
+      namespace: ns
+    spec:
+      module: http_2xx
+      prober:
+        url: blackbox-cl02tl.alexlebens.dev:9115
+      targets:
+        staticConfig:
+          static:
+            - https://app.example.com
+  3: |
+    apiVersion: monitoring.coreos.com/v1
+    kind: Probe
+    metadata:
+      labels:
+        app.kubernetes.io/instance: app
         app.kubernetes.io/name: blackbox-ps08rp-ns-http-2xx
         app.kubernetes.io/part-of: app
       name: blackbox-ps08rp-ns-http-2xx
@@ -35,7 +53,7 @@ should match the snapshot with internal and external probes:
         staticConfig:
           static:
             - https://app.example.com
-  3: |
+  4: |
     apiVersion: monitoring.coreos.com/v1
     kind: Probe
     metadata:

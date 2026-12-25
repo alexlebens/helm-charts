@@ -19,18 +19,24 @@ spec:
 
 {{- if $.Values.probe.external }}
 {{- range $prober := $.Values.probe.externalProbes }}
+{{- $name := $prober }}
+{{- $host := $prober }}
+{{- if kindIs "map" $prober }}
+  {{- $name = $prober.name }}
+  {{- $host = default $prober.name $prober.host }}
+{{- end }}
 ---
 apiVersion: monitoring.coreos.com/v1
 kind: Probe
 metadata:
-  name: blackbox-{{ $prober }}-{{ $.Release.Namespace }}-http-2xx
+  name: blackbox-{{ $name }}-{{ $.Release.Namespace }}-http-2xx
   namespace: {{ $.Release.Namespace }}
   labels:
-    app.kubernetes.io/name: blackbox-{{ $prober }}-{{ $.Release.Namespace }}-http-2xx
+    app.kubernetes.io/name: blackbox-{{ $name }}-{{ $.Release.Namespace }}-http-2xx
     {{- include "custom.labels" $ | nindent 4 }}
 spec:
   prober:
-    url: {{ $prober }}{{ include "custom.domain" $ }}:9115
+    url: {{ $host }}{{ include "custom.domain" $ }}:9115
   module: http_2xx
   targets:
     staticConfig:

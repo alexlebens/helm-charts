@@ -16,6 +16,8 @@ global:
 probe:
   clusterProbe: "cl01tl"
   externalProbes:
+    - name: "cl02tl"
+      host: "blackbox-cl02tl"
     - "ps08rp"
     - "ps09rp"
 

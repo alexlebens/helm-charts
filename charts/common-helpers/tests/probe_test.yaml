@@ -35,19 +35,27 @@ tests:
         external: https://app.example.com
     asserts:
       - hasDocuments:
-          count: 2
+          count: 3
       - equal:
           path: metadata.name
-          value: blackbox-ps08rp-ns-http-2xx
+          value: blackbox-cl02tl-ns-http-2xx
         documentIndex: 0
       - equal:
           path: spec.prober.url
-          value: ps08rp.alexlebens.dev:9115
+          value: blackbox-cl02tl.alexlebens.dev:9115
         documentIndex: 0
       - equal:
           path: metadata.name
-          value: blackbox-ps09rp-ns-http-2xx
+          value: blackbox-ps08rp-ns-http-2xx
         documentIndex: 1
+      - equal:
+          path: spec.prober.url
+          value: ps08rp.alexlebens.dev:9115
+        documentIndex: 1
+      - equal:
+          path: metadata.name
+          value: blackbox-ps09rp-ns-http-2xx
+        documentIndex: 2
 
   - it: should render internal and external probes together
     set:
@@ -70,7 +78,7 @@ tests:
     asserts:
       - equal:
           path: spec.prober.url
-          value: ps08rp.example.org:9115
+          value: blackbox-cl02tl.example.org:9115
 
   - it: should match the snapshot with internal and external probes
     set:
