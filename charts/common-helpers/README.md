@@ -1,6 +1,6 @@
 # common-helpers
 
-![Version: 3.0.0](https://img.shields.io/badge/Version-3.0.0-informational?style=flat-square)
+![Version: 3.1.0](https://img.shields.io/badge/Version-3.1.0-informational?style=flat-square)
 
 Common Helpers
 
@@ -32,7 +32,7 @@ Common Helpers
 | grafanaDashboard.instanceSelector | object | `{"matchLabels":{"app":"grafana-main"}}` | Label selector matching the target Grafana instance |
 | grafanaDashboard.namespace | string | `"grafana-operator"` | Target namespace for GrafanaDashboard resources |
 | grafanaDashboard.resyncPeriod | string | `"6h"` | How often Grafana Operator reconciles dashboards |
-| probe | object | `{"external":"","internal":"","probers":[{"host":"blackbox-cl01tl","name":"cl01tl"},{"host":"blackbox-cl02tl","name":"cl02tl"},{"host":"ps08rp","name":"ps08rp"},{"host":"ps09rp","name":"ps09rp"}]}` | Configure default probes for internal and external endpoints |
+| probe | object | `{"external":"","internal":"","probers":[{"host":"blackbox-cl01tl","name":"cl01tl"},{"host":"blackbox-cl02tl","name":"cl02tl"}]}` | Configure default probes for internal and external endpoints |
 | probe.internal | string | `""` | Internal and external endpoints |
 
 ----------------------------------------------

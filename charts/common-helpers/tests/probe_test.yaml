@@ -35,7 +35,7 @@ tests:
         external: https://app.example.com
     asserts:
       - hasDocuments:
-          count: 3
+          count: 1
       - equal:
           path: metadata.name
           value: blackbox-cl02tl-ns-http-2xx
@@ -44,18 +44,6 @@ tests:
           path: spec.prober.url
           value: blackbox-cl02tl.alexlebens.dev:9115
         documentIndex: 0
-      - equal:
-          path: metadata.name
-          value: blackbox-ps08rp-ns-http-2xx
-        documentIndex: 1
-      - equal:
-          path: spec.prober.url
-          value: ps08rp.alexlebens.dev:9115
-        documentIndex: 1
-      - equal:
-          path: metadata.name
-          value: blackbox-ps09rp-ns-http-2xx
-        documentIndex: 2
 
   - it: should render internal and external probes together
     set:
@@ -78,7 +66,7 @@ tests:
         external: https://app.example.com
     asserts:
       - hasDocuments:
-          count: 4
+          count: 2
       - equal:
           path: metadata.name
           value: blackbox-cl01tl-ns-http-2xx
