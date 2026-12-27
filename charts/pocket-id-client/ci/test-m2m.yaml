@@ -1,0 +1,9 @@
+mode: m2m
+client:
+  displayName: "M2M Example"
+  notes: "Machine-to-machine client for automated probing."
+  apiAccess:
+    - apiRef:
+        name: oauth2-proxy
+        namespace: pocket-id-operator
+      clientAccess: true

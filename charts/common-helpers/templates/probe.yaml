@@ -3,11 +3,14 @@
 {{- $type := $prober.type | default (ternary "internal" "external" (eq $prober.name $cluster)) }}
 {{- $target := "" }}
 {{- $url := "" }}
+{{- $module := "http_2xx" }}
 {{- if eq $type "internal" }}
   {{- $target = $.Values.probe.internal }}
   {{- $url = include "custom.blackboxUrl" $ }}
+  {{- $module = default "http_2xx" $.Values.probe.internalModule }}
 {{- else if eq $type "external" }}
   {{- $target = $.Values.probe.external }}
+  {{- $module = default "http_2xx" $.Values.probe.externalModule }}
   {{- $host := default $prober.name $prober.host }}
   {{- $url = $host }}
   {{- if not (contains ":" $host) }}
@@ -15,19 +18,20 @@
   {{- end }}
 {{- end }}
 {{- if $target }}
+{{- $probeName := printf "blackbox-%s-%s-%s" $prober.name $.Release.Namespace ($module | replace "_" "-") }}
 ---
 apiVersion: monitoring.coreos.com/v1
 kind: Probe
 metadata:
-  name: blackbox-{{ $prober.name }}-{{ $.Release.Namespace }}-http-2xx
+  name: {{ $probeName }}
   namespace: {{ $.Release.Namespace }}
   labels:
-    app.kubernetes.io/name: blackbox-{{ $prober.name }}-{{ $.Release.Namespace }}-http-2xx
+    app.kubernetes.io/name: {{ $probeName }}
     {{- include "custom.labels" $ | nindent 4 }}
 spec:
   prober:
     url: {{ $url }}
-  module: http_2xx
+  module: {{ $module }}
   targets:
     staticConfig:
       static:

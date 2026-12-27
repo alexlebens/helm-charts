@@ -197,3 +197,55 @@ tests:
       - equal:
           path: spec.requiresReauthentication
           value: true
+
+  - it: should render m2m mode without interactive fields and with apiAccess
+    set:
+      mode: m2m
+      client:
+        notes: Machine-to-machine client
+        apiAccess:
+          - apiRef:
+              name: oauth2-proxy
+              namespace: pocket-id-operator
+            clientAccess: true
+    release:
+      name: my-m2m
+      namespace: my-ns
+    asserts:
+      - notExists:
+          path: spec.launchUrl
+      - notExists:
+          path: spec.callbackUrls
+      - notExists:
+          path: spec.allowedUserGroups
+      - notExists:
+          path: spec.logo
+      - equal:
+          path: spec.pkceEnabled
+          value: false
+      - equal:
+          path: spec.clientSecretRef.name
+          value: my-m2m-oidc-secret
+      - equal:
+          path: spec.clientSecretRef.key
+          value: clientSecret
+      - equal:
+          path: spec.apiAccess[0].apiRef.name
+          value: oauth2-proxy
+      - equal:
+          path: spec.apiAccess[0].apiRef.namespace
+          value: pocket-id-operator
+      - equal:
+          path: spec.apiAccess[0].clientAccess
+          value: true
+
+  - it: should render logo in m2m mode when selfhstLogoName is explicitly set
+    set:
+      mode: m2m
+      client:
+        logo:
+          selfhstLogoName: prometheus
+    asserts:
+      - equal:
+          path: spec.logo.logoUrl
+          value: https://cdn.jsdelivr.net/gh/selfhst/icons/webp/prometheus.webp

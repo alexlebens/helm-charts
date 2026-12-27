@@ -27,6 +27,12 @@ probe:
   internal: ""
   external: ""
 
+  # -- Blackbox exporter module for internal probes
+  internalModule: "http_2xx"
+
+  # -- Blackbox exporter module for external probes
+  externalModule: "http_2xx"
+
 # -- Configure GrafanaDashboard resources for local dashboards/*.json files or remote/inline sources (keyed by dashboard filename without .json for per-dashboard overrides)
 grafanaDashboard:
   # -- Default enabled state for dashboards

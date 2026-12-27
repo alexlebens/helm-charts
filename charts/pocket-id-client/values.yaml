@@ -1,4 +1,4 @@
-# -- Mode: "oauth" for oauth2-proxy pattern, "oidc" for native OIDC pattern
+# -- Mode: "oauth" for oauth2-proxy pattern, "oidc" for native OIDC pattern, "m2m" for client_credentials machine-to-machine clients
 mode: oauth
 
 # -- Override the resource name (defaults to .Release.Name)
@@ -40,6 +40,9 @@ client:
   allowedUserGroups:
     - name: user
       namespace: pocket-id-operator
+
+  # -- API access grants (client_credentials or delegated access on PocketIDAPI or built-in Pocket ID API)
+  apiAccess: []
 
   # -- Client ID (UUID).
   # If empty, a deterministic UUID is generated from release name + namespace.

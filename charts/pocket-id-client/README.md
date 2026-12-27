@@ -1,6 +1,6 @@
 # pocket-id-client
 
-![Version: 1.1.0](https://img.shields.io/badge/Version-1.1.0-informational?style=flat-square) ![Type: application](https://img.shields.io/badge/Type-application-informational?style=flat-square)
+![Version: 1.2.0](https://img.shields.io/badge/Version-1.2.0-informational?style=flat-square) ![Type: application](https://img.shields.io/badge/Type-application-informational?style=flat-square)
 
 Pocket ID OIDC Client
 
@@ -20,8 +20,9 @@ Pocket ID OIDC Client
 
 | Key | Type | Default | Description |
 |-----|------|---------|-------------|
-| client | object | `{"allowedUserGroups":[{"name":"user","namespace":"pocket-id-operator"}],"callbackUrls":[],"clientID":"","clientSecretRefKey":"","clientSecretRefName":"","description":"","displayName":"","isPublic":false,"launchUrl":"","logo":{"darkLogoUrl":"","enabled":true,"logoUrl":"","selfhstDarkLogo":false,"selfhstLogoName":""},"notes":"","pkceEnabled":true,"requiresReauthentication":false,"skipConsent":true}` | PocketIDOIDCClient CRD configuration |
+| client | object | `{"allowedUserGroups":[{"name":"user","namespace":"pocket-id-operator"}],"apiAccess":[],"callbackUrls":[],"clientID":"","clientSecretRefKey":"","clientSecretRefName":"","description":"","displayName":"","isPublic":false,"launchUrl":"","logo":{"darkLogoUrl":"","enabled":true,"logoUrl":"","selfhstDarkLogo":false,"selfhstLogoName":""},"notes":"","pkceEnabled":true,"requiresReauthentication":false,"skipConsent":true}` | PocketIDOIDCClient CRD configuration |
 | client.allowedUserGroups | list | `[{"name":"user","namespace":"pocket-id-operator"}]` | Allowed user groups |
+| client.apiAccess | list | `[]` | API access grants (client_credentials or delegated access on PocketIDAPI or built-in Pocket ID API) |
 | client.callbackUrls | list | `[]` | Callback URLs for the OIDC flow. If empty in oauth mode, auto-generated as [<launchUrl>/oauth2/callback]. In oidc mode, must be specified. |
 | client.clientID | string | `""` | Client ID (UUID). If empty, a deterministic UUID is generated from release name + namespace. For grandfathered deployments, set this to the existing UUID. |
 | client.clientSecretRefKey | string | `""` | Override the secret key referenced by clientSecretRef. Defaults: oauth="OAUTH2_PROXY_CLIENT_SECRET", oidc="clientSecret" |
@@ -49,7 +50,7 @@ Pocket ID OIDC Client
 | externalSecret.storeName | string | `"openbao"` | ClusterSecretStore name |
 | global | object | `{"domain":".alexlebens.dev","iconUrl":"https://cdn.jsdelivr.net/gh/selfhst/icons/webp/"}` | Global configuration (inherited from common-helpers) |
 | issuerConfigPath | string | `"/cl01tl/pocket-id/config"` | OpenBao path for the Pocket ID issuer URL config (used in oauth mode) |
-| mode | string | `"oauth"` | Mode: "oauth" for oauth2-proxy pattern, "oidc" for native OIDC pattern |
+| mode | string | `"oauth"` | Mode: "oauth" for oauth2-proxy pattern, "oidc" for native OIDC pattern, "m2m" for client_credentials machine-to-machine clients |
 | name | string | `""` | Override the resource name (defaults to .Release.Name) |
 | seedJob | object | `{"authPath":"kubernetes","enabled":false,"image":{"repository":"quay.io/openbao/openbao","tag":"2.7.4@sha256:6e7c059d654591ae0bc342e9d86d7f8e8c63ecc3353d1b7ea9087da302969908"},"resources":{"limits":{"memory":"64Mi"},"requests":{"cpu":"10m","memory":"32Mi"}},"serviceAccount":{"create":true,"name":""},"vaultAddr":"https://bao.alexlebens.dev","vaultMount":"secret","vaultRole":"pocket-id-seed"}` | OpenBao seed Job configuration |
 | seedJob.authPath | string | `"kubernetes"` | Kubernetes auth mount path in OpenBao |

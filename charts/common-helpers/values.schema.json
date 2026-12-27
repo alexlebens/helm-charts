@@ -49,6 +49,12 @@
         },
         "external": {
           "type": "string"
+        },
+        "internalModule": {
+          "type": "string"
+        },
+        "externalModule": {
+          "type": "string"
         }
       }
     },

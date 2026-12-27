@@ -9,30 +9,40 @@ metadata:
     {{- include "pocketIdClient.labels" . | nindent 4 }}
 spec:
   name: {{ include "pocketIdClient.displayName" . | quote }}
+  {{- if or (ne .Values.mode "m2m") .Values.client.launchUrl }}
   launchUrl: {{ include "pocketIdClient.launchUrl" . }}
+  {{- end }}
   notes: {{ .Values.client.notes | default .Values.client.description | quote }}
+  {{- if or (ne .Values.mode "m2m") .Values.client.callbackUrls }}
   callbackUrls:
     {{- include "pocketIdClient.callbackUrls" . | nindent 4 }}
+  {{- end }}
   {{- if .Values.client.isPublic }}
   isPublic: true
   {{- end }}
-  pkceEnabled: {{ .Values.client.pkceEnabled }}
+  pkceEnabled: {{ if eq .Values.mode "m2m" }}false{{ else }}{{ .Values.client.pkceEnabled }}{{ end }}
   skipConsent: {{ .Values.client.skipConsent }}
   {{- if .Values.client.requiresReauthentication }}
   requiresReauthentication: true
   {{- end }}
+  {{- if and (ne .Values.mode "m2m") .Values.client.allowedUserGroups }}
   allowedUserGroups:
     {{- range .Values.client.allowedUserGroups }}
     - name: {{ .name }}
       namespace: {{ .namespace }}
     {{- end }}
+  {{- end }}
+  {{- with .Values.client.apiAccess }}
+  apiAccess:
+    {{- toYaml . | nindent 4 }}
+  {{- end }}
   clientID: {{ include "pocketIdClient.clientID" . }}
   {{- if not .Values.client.isPublic }}
   clientSecretRef:
     name: {{ include "pocketIdClient.clientSecretRefName" . }}
     key: {{ include "pocketIdClient.clientSecretRefKey" . }}
   {{- end }}
-  {{- if .Values.client.logo.enabled }}
+  {{- if and .Values.client.logo.enabled (or (ne .Values.mode "m2m") .Values.client.logo.logoUrl .Values.client.logo.selfhstLogoName) }}
   logo:
     logoUrl: {{ include "pocketIdClient.logoUrl" . }}
     {{- $darkLogo := include "pocketIdClient.darkLogoUrl" . }}

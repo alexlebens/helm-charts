@@ -104,6 +104,41 @@ tests:
           path: spec.prober.url
           value: blackbox-cl02tl.example.org:9115
 
+  - it: should allow overriding internalModule and externalModule
+    set:
+      probe:
+        internal: https://app.internal
+        internalModule: http_401
+        external: https://app.example.com
+        externalModule: http_2xx_oauth2
+    asserts:
+      - hasDocuments:
+          count: 2
+      - equal:
+          path: metadata.name
+          value: blackbox-cl01tl-ns-http-401
+        documentIndex: 0
+      - equal:
+          path: metadata.labels["app.kubernetes.io/name"]
+          value: blackbox-cl01tl-ns-http-401
+        documentIndex: 0
+      - equal:
+          path: spec.module
+          value: http_401
+        documentIndex: 0
+      - equal:
+          path: metadata.name
+          value: blackbox-cl02tl-ns-http-2xx-oauth2
+        documentIndex: 1
+      - equal:
+          path: metadata.labels["app.kubernetes.io/name"]
+          value: blackbox-cl02tl-ns-http-2xx-oauth2
+        documentIndex: 1
+      - equal:
+          path: spec.module
+          value: http_2xx_oauth2
+        documentIndex: 1
+
   - it: should match the snapshot with internal and external probes
     set:
       probe:

@@ -4,7 +4,7 @@
   "properties": {
     "mode": {
       "type": "string",
-      "enum": ["oauth", "oidc"]
+      "enum": ["oauth", "oidc", "m2m"]
     },
     "name": {
       "type": "string"
@@ -52,6 +52,46 @@
               },
               "namespace": {
                 "type": "string"
+              }
+            }
+          }
+        },
+        "apiAccess": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "apiRef": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string"
+                  },
+                  "namespace": {
+                    "type": "string"
+                  }
+                }
+              },
+              "builtIn": {
+                "type": "boolean"
+              },
+              "clientAccess": {
+                "type": "boolean"
+              },
+              "clientPermissions": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "delegatedAccess": {
+                "type": "boolean"
+              },
+              "delegatedPermissions": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
               }
             }
           }
