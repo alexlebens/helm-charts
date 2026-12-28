@@ -1,6 +1,6 @@
 # valkey
 
-![Version: 2.2.0](https://img.shields.io/badge/Version-2.2.0-informational?style=flat-square) ![AppVersion: 9.2.0](https://img.shields.io/badge/AppVersion-9.2.0-informational?style=flat-square)
+![Version: 2.3.0](https://img.shields.io/badge/Version-2.3.0-informational?style=flat-square) ![AppVersion: 9.2.0](https://img.shields.io/badge/AppVersion-9.2.0-informational?style=flat-square)
 
 Valkey chart with preconfigured settings
 
@@ -31,6 +31,18 @@ Valkey chart with preconfigured settings
 
 | Key | Type | Default | Description |
 |-----|------|---------|-------------|
+| ha.enabled | bool | `false` | Render the Sentinel password ExternalSecret and generator |
+| valkey.haproxy.podAnnotations."match-regex.version-checker.io/haproxy" | string | `"^[0-9]+\\.[0-9]+\\.[0-9]+-alpine$"` |  |
+| valkey.haproxy.podDisruptionBudget.enabled | bool | `true` |  |
+| valkey.haproxy.podDisruptionBudget.maxUnavailable | int | `1` |  |
+| valkey.haproxy.replicas | int | `2` |  |
+| valkey.haproxy.resources.requests.cpu | string | `"10m"` |  |
+| valkey.haproxy.resources.requests.memory | string | `"20Mi"` |  |
+| valkey.haproxy.topologySpreadConstraints[0].labelSelector.matchLabels."app.kubernetes.io/component" | string | `"haproxy"` |  |
+| valkey.haproxy.topologySpreadConstraints[0].labelSelector.matchLabels."app.kubernetes.io/name" | string | `"valkey-haproxy"` |  |
+| valkey.haproxy.topologySpreadConstraints[0].maxSkew | int | `1` |  |
+| valkey.haproxy.topologySpreadConstraints[0].topologyKey | string | `"kubernetes.io/hostname"` |  |
+| valkey.haproxy.topologySpreadConstraints[0].whenUnsatisfiable | string | `"DoNotSchedule"` |  |
 | valkey.image.registry | string | `"docker.io"` |  |
 | valkey.image.repository | string | `"valkey/valkey"` |  |
 | valkey.image.tag | string | `"9.2.2@sha256:4f4df4329a2987d49cc51196136f523cbba2f8bd331cca23a7d85ca058e2d28d"` |  |
@@ -94,6 +106,19 @@ Valkey chart with preconfigured settings
 | valkey.replica.replicas | int | `2` |  |
 | valkey.resources.requests.cpu | string | `"10m"` |  |
 | valkey.resources.requests.memory | string | `"30Mi"` |  |
+| valkey.sentinel.existingSecret | string | `"{{ .Release.Name }}-valkey-sentinel"` |  |
+| valkey.sentinel.passwordKey | string | `"sentinel"` |  |
+| valkey.sentinel.podDisruptionBudget.enabled | bool | `true` |  |
+| valkey.sentinel.podDisruptionBudget.maxUnavailable | int | `1` |  |
+| valkey.sentinel.preStopFailover | bool | `true` |  |
+| valkey.sentinel.quorum | int | `2` |  |
+| valkey.sentinel.resources.requests.cpu | string | `"10m"` |  |
+| valkey.sentinel.resources.requests.memory | string | `"20Mi"` |  |
+| valkey.sentinel.topologySpreadConstraints[0].labelSelector.matchLabels."app.kubernetes.io/component" | string | `"sentinel"` |  |
+| valkey.sentinel.topologySpreadConstraints[0].labelSelector.matchLabels."app.kubernetes.io/name" | string | `"valkey-sentinel"` |  |
+| valkey.sentinel.topologySpreadConstraints[0].maxSkew | int | `1` |  |
+| valkey.sentinel.topologySpreadConstraints[0].topologyKey | string | `"kubernetes.io/hostname"` |  |
+| valkey.sentinel.topologySpreadConstraints[0].whenUnsatisfiable | string | `"DoNotSchedule"` |  |
 | valkey.startupProbe.customProbe.failureThreshold | int | `6` |  |
 | valkey.startupProbe.customProbe.periodSeconds | int | `10` |  |
 | valkey.startupProbe.customProbe.tcpSocket.port | int | `6379` |  |

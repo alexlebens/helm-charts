@@ -4,6 +4,14 @@
   "properties": {
     "valkey": {
       "type": "object"
+    },
+    "ha": {
+      "type": "object",
+      "properties": {
+        "enabled": {
+          "type": "boolean"
+        }
+      }
     }
   }
 }

@@ -1,3 +1,12 @@
+# High availability preset. When enabled, the wrapper renders the Sentinel password ExternalSecret and its Password
+# generator (`<release>-valkey-sentinel` and `<release>-valkey-sentinel-password`). Sentinel and HAProxy are still
+# switched on through `valkey.sentinel.enabled`, `valkey.haproxy.enabled` and `valkey.replica.replicas`, as Helm
+# cannot set subchart values from a template. Use one HA release per namespace, the spread selectors below match on
+# component labels only.
+ha:
+  # -- Render the Sentinel password ExternalSecret and generator
+  enabled: false
+
 valkey:
   nameOverride: ""
   image:
@@ -119,3 +128,45 @@ valkey:
           for: 5m
           labels:
             severity: critical
+  # Sentinel defaults used when `valkey.sentinel.enabled` is true (the `ha` preset)
+  sentinel:
+    quorum: 2
+    # Evaluated by the subchart with tpl, resolves to the Secret rendered when `ha.enabled` is true
+    existingSecret: "{{ .Release.Name }}-valkey-sentinel"
+    passwordKey: sentinel
+    preStopFailover: true
+    resources:
+      requests:
+        cpu: 10m
+        memory: 20Mi
+    topologySpreadConstraints:
+      - maxSkew: 1
+        topologyKey: kubernetes.io/hostname
+        whenUnsatisfiable: DoNotSchedule
+        labelSelector:
+          matchLabels:
+            app.kubernetes.io/name: valkey-sentinel
+            app.kubernetes.io/component: sentinel
+    podDisruptionBudget:
+      enabled: true
+      maxUnavailable: 1
+  # HAProxy defaults used when `valkey.haproxy.enabled` is true (the `ha` preset)
+  haproxy:
+    replicas: 2
+    podAnnotations:
+      match-regex.version-checker.io/haproxy: "^[0-9]+\\.[0-9]+\\.[0-9]+-alpine$"
+    resources:
+      requests:
+        cpu: 10m
+        memory: 20Mi
+    topologySpreadConstraints:
+      - maxSkew: 1
+        topologyKey: kubernetes.io/hostname
+        whenUnsatisfiable: DoNotSchedule
+        labelSelector:
+          matchLabels:
+            app.kubernetes.io/name: valkey-haproxy
+            app.kubernetes.io/component: haproxy
+    podDisruptionBudget:
+      enabled: true
+      maxUnavailable: 1
