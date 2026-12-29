@@ -4,7 +4,7 @@
 
 Kubernetes Gateway API CRDs (standard and experimental channels)
 
-**Homepage:** <https://gitea.alexlebens.dev/alexlebens/helm-charts/src/branch/main/charts/gateway-api>
+**Homepage:** <https://gitlab.alexlebens.dev/homelab/helm-charts/-/tree/main/charts/gateway-api>
 
 ## Maintainers
 
@@ -14,7 +14,7 @@ Kubernetes Gateway API CRDs (standard and experimental channels)
 
 ## Source Code
 
-* <https://gitea.alexlebens.dev/alexlebens/helm-charts>
+* <https://gitlab.alexlebens.dev/homelab/helm-charts>
 * <https://github.com/kubernetes-sigs/gateway-api>
 
 ## Values

@@ -42,7 +42,7 @@ _helm_charts_mise_task_args() {
         '(-h --help)'{-h,--help}'[Show help]'
       return 0
       ;;
-    "gitea:release-chart")
+    "ci:release-chart")
       _arguments \
         '--chart[Specific chart to release]:chart:_helm_charts_chart_tag' \
         '(-h --help)'{-h,--help}'[Show help]'

@@ -4,7 +4,7 @@
 
 Cloudnative-pg Cluster
 
-**Homepage:** <https://gitea.alexlebens.dev/alexlebens/helm-charts/src/branch/main/charts/postgres-cluster>
+**Homepage:** <https://gitlab.alexlebens.dev/homelab/helm-charts/-/tree/main/charts/postgres-cluster>
 
 ## Maintainers
 
@@ -14,7 +14,7 @@ Cloudnative-pg Cluster
 
 ## Source Code
 
-* <https://gitea.alexlebens.dev/alexlebens/helm-charts>
+* <https://gitlab.alexlebens.dev/homelab/helm-charts>
 * <https://github.com/cloudnative-pg/cloudnative-pg>
 * <https://github.com/cloudnative-pg/charts/tree/main/charts/cluster>
 

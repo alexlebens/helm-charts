@@ -4,7 +4,7 @@
 
 Cloudflared Tunnel
 
-**Homepage:** <https://gitea.alexlebens.dev/alexlebens/helm-charts/src/branch/main/charts/cloudflared>
+**Homepage:** <https://gitlab.alexlebens.dev/homelab/helm-charts/-/tree/main/charts/cloudflared>
 
 ## Maintainers
 
@@ -14,7 +14,7 @@ Cloudflared Tunnel
 
 ## Source Code
 
-* <https://gitea.alexlebens.dev/alexlebens/helm-charts>
+* <https://gitlab.alexlebens.dev/homelab/helm-charts>
 * <https://github.com/cloudflare/cloudflared>
 * <https://hub.docker.com/r/cloudflare/cloudflared>
 * <https://github.com/bjw-s-labs/helm-charts/tree/main/charts/library/common>

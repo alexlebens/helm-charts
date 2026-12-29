@@ -4,7 +4,7 @@
 
 Unified S3 Bucket subchart with ExternalSecret and Rclone backups
 
-**Homepage:** <https://gitea.alexlebens.dev/alexlebens/helm-charts/src/branch/main/charts/s3-bucket>
+**Homepage:** <https://gitlab.alexlebens.dev/homelab/helm-charts/-/tree/main/charts/s3-bucket>
 
 ## Maintainers
 
@@ -14,7 +14,7 @@ Unified S3 Bucket subchart with ExternalSecret and Rclone backups
 
 ## Source Code
 
-* <https://gitea.alexlebens.dev/alexlebens/helm-charts>
+* <https://gitlab.alexlebens.dev/homelab/helm-charts>
 * <https://github.com/rclone/rclone>
 * <https://hub.docker.com/r/rclone/rclone>
 

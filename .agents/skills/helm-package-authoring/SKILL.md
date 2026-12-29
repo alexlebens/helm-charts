@@ -9,7 +9,9 @@ description:
 This skill governs creating, updating, testing, and releasing reusable Helm charts in
 [`helm-charts/`](file:///workspace/helm-charts). Unlike infrastructure deployment charts which target live cluster
 namespaces, charts in this repository are published as reusable artifacts to Harbor OCI
-(`oci://harbor.alexlebens.dev/helm-charts`) and the Gitea ChartMuseum registry.
+(`oci://harbor.alexlebens.dev/helm-charts`, primary), the GitLab Helm Package Registry
+(`https://gitlab.alexlebens.dev/api/v4/projects/26/packages/helm/stable`, backup), and GitHub Pages/Releases
+(`https://alexlebens.github.io/helm-charts/`, public/DR backup via push mirror).
 
 ---
 
@@ -28,7 +30,9 @@ Every chart in `charts/<chart-name>/` must adhere to standard Helm v2 API requir
   appVersion: 1.2.3
   ```
   _(or `datasource=docker depName=...` if pinning to an upstream container image)._
-- **`home` & `sources`**: Point `home` to the chart directory in Gitea, and list upstream source repositories.
+- **`home` & `sources`**: Point `home` to the chart directory in GitLab
+  (`https://gitlab.alexlebens.dev/homelab/helm-charts/-/tree/main/charts/<name>`), and list upstream source
+  repositories.
 - **`maintainers`**: List `alexlebens`.
 - **`icon`**: Use selfh.st icons via `https://cdn.jsdelivr.net/gh/selfhst/icons@main/png/<name>.png`.
 
@@ -51,7 +55,7 @@ Every chart in `charts/<chart-name>/` must adhere to standard Helm v2 API requir
 Always run the full validation pipeline before submitting changes:
 
 ```bash
-# 0. Ensure required Helm plugins are installed (cm-push, unittest)
+# 0. Ensure required Helm plugins are installed (unittest)
 mise run helm:plugins
 
 # 1. Validate the chart, update repos, build dependencies, and run unit tests

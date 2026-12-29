@@ -12,7 +12,9 @@ I use to deploy various applications across my GitOps infrastructure.
 ## Features
 
 - **Custom Chart Configurations**: Tailor-made charts designed specifically for Homelab applications and configurations.
-- **Automated CI/CD**: Gitea Actions automatically lint, test, package, and release new versions of these charts.
+- **Automated CI/CD**: GitLab CI/CD automatically lints, tests, packages, and releases new versions of these charts.
+- **Multi-Registry Publishing**: Releases are pushed to Harbor OCI (primary), the GitLab Helm Package Registry (backup),
+  and GitHub Pages/Releases (public/DR backup via push mirror).
 - **Dependency Management**: Fully integrated with Renovate to automatically update dependencies and base
   configurations.
 
@@ -23,22 +25,27 @@ I use to deploy various applications across my GitOps infrastructure.
 
 ## Installation & Usage
 
-1. **Add the Repository:**
+### Harbor OCI (Primary)
 
-   ```bash
-   helm repo add alexlebens http://alexlebens.github.io/helm-charts/
-   ```
+```bash
+helm install <release> oci://harbor.alexlebens.dev/helm-charts/<chart> --version <version>
+```
 
-2. **Update the Repository:**
+### GitLab Helm Package Registry (Backup)
 
-   ```bash
-   helm repo update
-   ```
+```bash
+helm repo add alexlebens-gitlab https://gitlab.alexlebens.dev/api/v4/projects/26/packages/helm/stable
+helm repo update
+helm search repo alexlebens-gitlab
+```
 
-3. **Search for Available Charts:**
-   ```bash
-   helm search repo alexlebens
-   ```
+### GitHub Pages (Public / DR Backup)
+
+```bash
+helm repo add alexlebens https://alexlebens.github.io/helm-charts/
+helm repo update
+helm search repo alexlebens
+```
 
 You can now install any of the available charts directly into your cluster using standard Helm commands.
 

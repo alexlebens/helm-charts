@@ -4,16 +4,16 @@ version: 4.12.0
 description: Cloudflared Tunnel
 keywords:
   - cloudflare
-home: https://gitea.alexlebens.dev/alexlebens/helm-charts/src/branch/main/charts/cloudflared
+home: https://gitlab.alexlebens.dev/homelab/helm-charts/-/tree/main/charts/cloudflared
 sources:
-  - https://gitea.alexlebens.dev/alexlebens/helm-charts
+  - https://gitlab.alexlebens.dev/homelab/helm-charts
   - https://github.com/cloudflare/cloudflared
   - https://hub.docker.com/r/cloudflare/cloudflared
   - https://github.com/bjw-s-labs/helm-charts/tree/main/charts/library/common
 annotations:
   artifacthub.io/links: |
     - name: source
-      url: https://gitea.alexlebens.dev/alexlebens/helm-charts/src/branch/main/charts/cloudflared
+      url: https://gitlab.alexlebens.dev/homelab/helm-charts/-/tree/main/charts/cloudflared
 maintainers:
   - name: alexlebens
 dependencies:

@@ -4,7 +4,7 @@
 
 Pocket ID OIDC Client
 
-**Homepage:** <https://gitea.alexlebens.dev/alexlebens/helm-charts/src/branch/main/charts/pocket-id-client>
+**Homepage:** <https://gitlab.alexlebens.dev/homelab/helm-charts/-/tree/main/charts/pocket-id-client>
 
 ## Maintainers
 
@@ -14,7 +14,7 @@ Pocket ID OIDC Client
 
 ## Source Code
 
-* <https://gitea.alexlebens.dev/alexlebens/helm-charts>
+* <https://gitlab.alexlebens.dev/homelab/helm-charts>
 
 ## Values
 

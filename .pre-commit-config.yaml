@@ -28,19 +28,7 @@ repos:
         entry: mise exec -- shellcheck
         language: system
         types: [shell]
-        files: ^(\.gitea/scripts/.*\.sh|charts/.*/scripts/.*\.sh|\.mise/(lib/.*\.sh|tasks/.*))$
-      - id: arbitre
-        name: arbitre
-        entry: mise exec -- arbitre --profile correctness
-        language: system
-        files: ^\.gitea/workflows/.*\.ya?ml$
-        args:
-          - --config-file
-          - .github/actionlint.yaml
-          - --ignore
-          - 'undefined variable "gitea"'
-          - --ignore
-          - 'workflow .* specified at "workflows" of "workflow_run" event is not found'
+        files: ^(charts/.*/scripts/.*\.sh|\.mise/(lib/.*\.sh|tasks/.*))$
       - id: prettier
         name: prettier
         entry: mise exec -- prettier --write --ignore-unknown --ignore-path .prettierignore

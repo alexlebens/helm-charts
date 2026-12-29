@@ -7,14 +7,14 @@ keywords:
   - crds
   - networking
   - kubernetes
-home: https://gitea.alexlebens.dev/alexlebens/helm-charts/src/branch/main/charts/gateway-api
+home: https://gitlab.alexlebens.dev/homelab/helm-charts/-/tree/main/charts/gateway-api
 sources:
-  - https://gitea.alexlebens.dev/alexlebens/helm-charts
+  - https://gitlab.alexlebens.dev/homelab/helm-charts
   - https://github.com/kubernetes-sigs/gateway-api
 annotations:
   artifacthub.io/links: |
     - name: source
-      url: https://gitea.alexlebens.dev/alexlebens/helm-charts/src/branch/main/charts/gateway-api
+      url: https://gitlab.alexlebens.dev/homelab/helm-charts/-/tree/main/charts/gateway-api
 maintainers:
   - name: alexlebens
 dependencies: []

@@ -6,15 +6,15 @@ keywords:
   - volsync-target
   - volsync
   - storage
-home: https://gitea.alexlebens.dev/alexlebens/helm-charts/src/branch/main/charts/volsync-target
+home: https://gitlab.alexlebens.dev/homelab/helm-charts/-/tree/main/charts/volsync-target
 sources:
-  - https://gitea.alexlebens.dev/alexlebens/helm-charts
+  - https://gitlab.alexlebens.dev/homelab/helm-charts
   - https://github.com/backube/volsync
   - https://github.com/backube/volsync/tree/main/helm/volsync
 annotations:
   artifacthub.io/links: |
     - name: source
-      url: https://gitea.alexlebens.dev/alexlebens/helm-charts/src/branch/main/charts/volsync-target
+      url: https://gitlab.alexlebens.dev/homelab/helm-charts/-/tree/main/charts/volsync-target
 maintainers:
   - name: alexlebens
 icon: https://raw.githubusercontent.com/backube/volsync/main/docs/media/volsync.svg?sanitize=true

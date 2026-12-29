@@ -5,9 +5,9 @@ description: Valkey chart with preconfigured settings
 keywords:
   - valkey
   - redis-compatible
-home: https://gitea.alexlebens.dev/alexlebens/helm-charts/src/branch/main/charts/valkey
+home: https://gitlab.alexlebens.dev/homelab/helm-charts/-/tree/main/charts/valkey
 sources:
-  - https://gitea.alexlebens.dev/alexlebens/helm-charts
+  - https://gitlab.alexlebens.dev/homelab/helm-charts
   - https://github.com/valkey-io/valkey
   - https://github.com/oliver006/redis_exporter
   - https://hub.docker.com/r/valkey/valkey
@@ -16,7 +16,7 @@ sources:
 annotations:
   artifacthub.io/links: |
     - name: source
-      url: https://gitea.alexlebens.dev/alexlebens/helm-charts/src/branch/main/charts/valkey
+      url: https://gitlab.alexlebens.dev/homelab/helm-charts/-/tree/main/charts/valkey
 maintainers:
   - name: alexlebens
 dependencies:

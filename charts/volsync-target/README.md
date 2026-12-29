@@ -4,7 +4,7 @@
 
 Volsync Replication set to target specific PVC with preconfigured settings
 
-**Homepage:** <https://gitea.alexlebens.dev/alexlebens/helm-charts/src/branch/main/charts/volsync-target>
+**Homepage:** <https://gitlab.alexlebens.dev/homelab/helm-charts/-/tree/main/charts/volsync-target>
 
 ## Maintainers
 
@@ -14,7 +14,7 @@ Volsync Replication set to target specific PVC with preconfigured settings
 
 ## Source Code
 
-* <https://gitea.alexlebens.dev/alexlebens/helm-charts>
+* <https://gitlab.alexlebens.dev/homelab/helm-charts>
 * <https://github.com/backube/volsync>
 * <https://github.com/backube/volsync/tree/main/helm/volsync>
 

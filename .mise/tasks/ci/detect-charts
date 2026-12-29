@@ -1,0 +1,168 @@
+#!/usr/bin/env bash
+#MISE description="Detect changed or targeted Helm charts for CI testing and CD releasing"
+set -euo pipefail
+
+SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" &>/dev/null && pwd -P)"
+REPO_ROOT="${MISE_PROJECT_ROOT:-$(git -C "$SCRIPT_DIR" rev-parse --show-toplevel 2>/dev/null || (cd -- "$SCRIPT_DIR/../../.." &>/dev/null && pwd -P))}"
+# shellcheck source=../../lib/log.sh
+source "${REPO_ROOT}/.mise/lib/log.sh"
+
+MODE="${MODE:-all}" # 'all', 'test', or 'release'
+CHART_INPUT="${INPUT_CHART:-${CHART:-}}"
+BASE_BRANCH="${BASE_BRANCH:-origin/${CI_MERGE_REQUEST_TARGET_BRANCH_NAME:-${CI_DEFAULT_BRANCH:-main}}}"
+EVENT_NAME="${EVENT_NAME:-${CI_PIPELINE_SOURCE:-${GITHUB_EVENT_NAME:-pull_request}}}"
+EVENT_BEFORE="${EVENT_BEFORE:-${CI_COMMIT_BEFORE_SHA:-}}"
+OUTPUT_FILE="${OUTPUT_FILE:-${DOTENV_FILE:-}}"
+
+while [[ $# -gt 0 ]]; do
+  case "$1" in
+    --mode)
+      MODE="$2"
+      shift 2
+      ;;
+    --chart|--input-chart)
+      CHART_INPUT="$2"
+      shift 2
+      ;;
+    --base-branch)
+      BASE_BRANCH="$2"
+      shift 2
+      ;;
+    --event-name)
+      EVENT_NAME="$2"
+      shift 2
+      ;;
+    --event-before)
+      EVENT_BEFORE="$2"
+      shift 2
+      ;;
+    --output)
+      OUTPUT_FILE="$2"
+      shift 2
+      ;;
+    -h|--help)
+      echo "Usage: mise run ci:detect-charts [--mode <all|test|release>] [--chart <name>] [--base-branch <branch>] [--event-name <name>] [--event-before <sha>] [--output <file>]"
+      exit 0
+      ;;
+    *)
+      log_fatal "Unknown argument: $1"
+      ;;
+  esac
+done
+
+cd "${REPO_ROOT}"
+log_step "Detecting charts (mode: ${MODE}, event: ${EVENT_NAME})"
+
+detect_changed_charts() {
+  local -a found=()
+
+  if [ "${EVENT_NAME}" = "web" ] || [ "${EVENT_NAME}" = "workflow_dispatch" ]; then
+    if [ -n "${CHART_INPUT}" ]; then
+      log_info "Manual run for single chart: ${CHART_INPUT}" >&2
+      found+=("${CHART_INPUT}")
+    else
+      log_info "Manual run for all charts" >&2
+      mapfile -t found < <(find charts -mindepth 1 -maxdepth 1 -type d -exec basename {} \; | sort)
+    fi
+  else
+    log_info "Resolving diff target against ${BASE_BRANCH} ..." >&2
+    # shellcheck source=../../lib/resolve-diff-target.sh
+    source "${REPO_ROOT}/.mise/lib/resolve-diff-target.sh"
+    resolve_diff_target
+
+    local raw_charts
+    raw_charts=$( (git diff --name-only "${DIFF_TARGET}" | grep -E "^charts/" || true) | awk -F '/' '{print $2}' | sort -u)
+    local c
+    for c in $raw_charts; do
+      if [ -n "$c" ] && [ -f "charts/${c}/Chart.yaml" ]; then
+        found+=("$c")
+      fi
+    done
+  fi
+
+  if [ ${#found[@]} -gt 0 ]; then
+    printf "%s\n" "${found[@]}" | sort -u | paste -sd ' ' -
+  fi
+}
+
+detect_release_charts() {
+  local -a found=()
+
+  if [ -n "${CHART_INPUT}" ] && { [ "${EVENT_NAME}" = "web" ] || [ "${EVENT_NAME}" = "workflow_dispatch" ]; }; then
+    log_info "Manual release target: ${CHART_INPUT}" >&2
+    found+=("${CHART_INPUT}")
+  else
+    log_info "Checking for unreleased chart versions (missing <name>-<version> git tags) ..." >&2
+    local chart_yaml c chart_name chart_version tag
+    for chart_yaml in charts/*/Chart.yaml; do
+      [ -f "${chart_yaml}" ] || continue
+      c=$(basename "$(dirname "${chart_yaml}")")
+      chart_name=$(yq '.name' "${chart_yaml}")
+      chart_version=$(yq '.version' "${chart_yaml}")
+      tag="${chart_name}-${chart_version}"
+      if ! git rev-parse -q --verify "refs/tags/${tag}" >/dev/null 2>&1; then
+        log_info "Unreleased chart detected: ${c} (missing tag ${tag})" >&2
+        found+=("${c}")
+      fi
+    done
+  fi
+
+  if [ ${#found[@]} -gt 0 ]; then
+    printf "%s\n" "${found[@]}" | sort -u | paste -sd ' ' -
+  fi
+}
+
+CHANGED_CHARTS=""
+SCRIPT_CHARTS=""
+RELEASE_CHARTS=""
+
+if [ "${MODE}" = "all" ] || [ "${MODE}" = "test" ]; then
+  CHANGED_CHARTS="$(detect_changed_charts)"
+  if [ -n "${CHANGED_CHARTS}" ]; then
+    for c in ${CHANGED_CHARTS}; do
+      has_scripts=false
+      if [ -d "charts/${c}/scripts" ] && ls "charts/${c}/scripts"/* >/dev/null 2>&1; then
+        has_scripts=true
+      elif [ -d "charts/${c}/tests" ] && ls "charts/${c}/tests"/*.bats >/dev/null 2>&1; then
+        has_scripts=true
+      fi
+      if [ "${has_scripts}" = "true" ]; then
+        SCRIPT_CHARTS="${SCRIPT_CHARTS} ${c}"
+      fi
+    done
+    SCRIPT_CHARTS=$(echo "${SCRIPT_CHARTS}" | xargs)
+  fi
+fi
+
+if [ "${MODE}" = "all" ] || [ "${MODE}" = "release" ]; then
+  RELEASE_CHARTS="$(detect_release_charts)"
+fi
+
+if [ -n "${CHANGED_CHARTS}" ]; then
+  log_success "Changed charts: ${CHANGED_CHARTS}"
+else
+  log_info "No changed charts detected."
+fi
+
+if [ -n "${SCRIPT_CHARTS}" ]; then
+  log_info "Changed charts with scripts: ${SCRIPT_CHARTS}"
+fi
+
+if [ -n "${RELEASE_CHARTS}" ]; then
+  log_success "Release charts: ${RELEASE_CHARTS}"
+else
+  log_info "No unreleased charts detected."
+fi
+
+if [ -n "${OUTPUT_FILE}" ]; then
+  {
+    echo "CHANGED_CHARTS=${CHANGED_CHARTS}"
+    echo "SCRIPT_CHARTS=${SCRIPT_CHARTS}"
+    echo "RELEASE_CHARTS=${RELEASE_CHARTS}"
+  } > "${OUTPUT_FILE}"
+  log_info "Wrote chart detection outputs to ${OUTPUT_FILE}"
+else
+  echo "CHANGED_CHARTS=${CHANGED_CHARTS}"
+  echo "SCRIPT_CHARTS=${SCRIPT_CHARTS}"
+  echo "RELEASE_CHARTS=${RELEASE_CHARTS}"
+fi

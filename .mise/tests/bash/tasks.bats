@@ -6,18 +6,18 @@ setup() {
 }
 
 # -----------------------------------------------------------------------------
-# gitea:detect-charts
+# ci:detect-charts
 # -----------------------------------------------------------------------------
 
-@test "gitea:detect-charts: --help prints usage" {
-  run "${PROJECT_ROOT}/.mise/tasks/gitea/detect-charts" --help
+@test "ci:detect-charts: --help prints usage" {
+  run "${PROJECT_ROOT}/.mise/tasks/ci/detect-charts" --help
   assert_success
-  assert_output --partial "Usage: mise run gitea:detect-charts"
+  assert_output --partial "Usage: mise run ci:detect-charts"
 }
 
-@test "gitea:detect-charts: --mode release detects all untagged charts across commits" {
+@test "ci:detect-charts: --mode release detects all untagged charts across commits" {
   local tmp_repo="${BATS_TEST_TMPDIR}/repo"
-  local out_file="${BATS_TEST_TMPDIR}/github_output"
+  local out_file="${BATS_TEST_TMPDIR}/charts.env"
   mkdir -p "${tmp_repo}/.mise/lib" "${tmp_repo}/charts/alpha" "${tmp_repo}/charts/beta" "${tmp_repo}/charts/gamma"
   cp "${PROJECT_ROOT}/.mise/lib/log.sh" "${tmp_repo}/.mise/lib/log.sh"
   cat > "${tmp_repo}/charts/alpha/Chart.yaml" <<'EOF'
@@ -48,13 +48,13 @@ EOF
   git -C "${tmp_repo}" add -A
   git -C "${tmp_repo}" commit -q -m "touch beta"
 
-  run env MISE_PROJECT_ROOT="${tmp_repo}" EVENT_NAME="workflow_run" GITHUB_OUTPUT="${out_file}" \
-    "${PROJECT_ROOT}/.mise/tasks/gitea/detect-charts" --mode release
+  run env MISE_PROJECT_ROOT="${tmp_repo}" EVENT_NAME="push" \
+    "${PROJECT_ROOT}/.mise/tasks/ci/detect-charts" --mode release --output "${out_file}"
   assert_success
-  assert_output --partial "Targeted charts: beta gamma"
-  run grep '^matrix=' "${out_file}"
+  assert_output --partial "Release charts: beta gamma"
+  run grep '^RELEASE_CHARTS=' "${out_file}"
   assert_success
-  assert_output 'matrix=["beta","gamma"]'
+  assert_output 'RELEASE_CHARTS=beta gamma'
 }
 
 # -----------------------------------------------------------------------------
@@ -148,23 +148,13 @@ EOF
 }
 
 # -----------------------------------------------------------------------------
-# gitea:release-chart
+# ci:release-chart
 # -----------------------------------------------------------------------------
 
-@test "gitea:release-chart: --help prints usage" {
-  run "${PROJECT_ROOT}/.mise/tasks/gitea/release-chart" --help
+@test "ci:release-chart: --help prints usage" {
+  run "${PROJECT_ROOT}/.mise/tasks/ci/release-chart" --help
   assert_success
-  assert_output --partial "Usage: mise run gitea:release-chart"
-}
-
-# -----------------------------------------------------------------------------
-# check:workflows
-# -----------------------------------------------------------------------------
-
-@test "check:workflows: --help prints usage" {
-  run "${PROJECT_ROOT}/.mise/tasks/check/workflows" --help
-  assert_success
-  assert_output --partial "Usage: mise run check:workflows"
+  assert_output --partial "Usage: mise run ci:release-chart"
 }
 
 # -----------------------------------------------------------------------------

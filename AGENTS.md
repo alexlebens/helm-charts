@@ -8,6 +8,7 @@
   `mise run check:chart --charts "<name>"`, `mise run check:kubeconform --chart "<name>"`,
   `mise run check:trivy --chart "<name>"`, and `mise run test`. Always format edited files with Prettier
   (`mise x node@26.15.1 -- prettier --write <files>`) and verify with `mise x node@26.15.1 -- prettier --check .` in the
-  dev container (or `mise x -- prettier --check .` when `node` is active) so CI's `prettier.yaml` workflow passes.
+  dev container (or `mise x -- prettier --check .` when `node` is active) so CI's `prettier` job in `.gitlab-ci.yml`
+  passes.
 - **Documentation Sync**: When modifying chart defaults or versions, update the local chart README and the corresponding
   documentation in `docs/docs/Helm Charts/<name>.md`.

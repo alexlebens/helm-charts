@@ -7,15 +7,15 @@ keywords:
   - storage
   - bucket
   - rclone
-home: https://gitea.alexlebens.dev/alexlebens/helm-charts/src/branch/main/charts/s3-bucket
+home: https://gitlab.alexlebens.dev/homelab/helm-charts/-/tree/main/charts/s3-bucket
 sources:
-  - https://gitea.alexlebens.dev/alexlebens/helm-charts
+  - https://gitlab.alexlebens.dev/homelab/helm-charts
   - https://github.com/rclone/rclone
   - https://hub.docker.com/r/rclone/rclone
 annotations:
   artifacthub.io/links: |
     - name: source
-      url: https://gitea.alexlebens.dev/alexlebens/helm-charts/src/branch/main/charts/s3-bucket
+      url: https://gitlab.alexlebens.dev/homelab/helm-charts/-/tree/main/charts/s3-bucket
 maintainers:
   - name: alexlebens
 dependencies: []

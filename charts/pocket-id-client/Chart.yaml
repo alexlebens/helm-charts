@@ -8,14 +8,14 @@ keywords:
   - oauth
   - external-secrets
   - openbao
-home: https://gitea.alexlebens.dev/alexlebens/helm-charts/src/branch/main/charts/pocket-id-client
+home: https://gitlab.alexlebens.dev/homelab/helm-charts/-/tree/main/charts/pocket-id-client
 sources:
-  - https://gitea.alexlebens.dev/alexlebens/helm-charts
+  - https://gitlab.alexlebens.dev/homelab/helm-charts
 type: application
 annotations:
   artifacthub.io/links: |
     - name: source
-      url: https://gitea.alexlebens.dev/alexlebens/helm-charts/src/branch/main/charts/pocket-id-client
+      url: https://gitlab.alexlebens.dev/homelab/helm-charts/-/tree/main/charts/pocket-id-client
 maintainers:
   - name: alexlebens
 dependencies: []

@@ -10,8 +10,10 @@ source "${REPO_ROOT}/.mise/lib/log.sh"
 CHARTS="${CHARTS:-${CHART:-}}"
 MANIFEST_PATH="${MANIFEST_PATH:-}"
 FAIL_ON="${FAIL_ON:-ANY}"
-GITEA_TOKEN="${GITEA_TOKEN:-${GIT_TOKEN:-}}"
-PR_NUMBER="${PR_NUMBER:-}"
+GITLAB_TOKEN="${GITLAB_TOKEN:-}"
+MR_IID="${MR_IID:-${CI_MERGE_REQUEST_IID:-}}"
+CI_API_V4_URL="${CI_API_V4_URL:-}"
+CI_PROJECT_ID="${CI_PROJECT_ID:-}"
 MAIN_DIR="${MAIN_DIR:-${REPO_ROOT}}"
 IGNORE_FILE="${IGNORE_FILE:-}"
 
@@ -41,17 +43,17 @@ while [[ $# -gt 0 ]]; do
       FAIL_ON="$2"
       shift 2
       ;;
-    --gitea-token)
-      GITEA_TOKEN="$2"
+    --gitlab-token)
+      GITLAB_TOKEN="$2"
       shift 2
       ;;
-    --pr-number)
-      PR_NUMBER="$2"
+    --mr-iid)
+      MR_IID="$2"
       shift 2
       ;;
     -h|--help)
-      echo "Usage: mise run check:trivy [--chart <chart>] [--charts <charts>] [--main-dir <dir>] [--manifest <file|dir>] [--ignorefile <file>] [--fail-on <ANY|CRITICAL|HIGH>] [--gitea-token <token>] [--pr-number <num>]"
-      echo "Runs Trivy misconfiguration scan on rendered Helm chart manifests, publishes advisory summary and PR comments, and enforces severity gate."
+      echo "Usage: mise run check:trivy [--chart <chart>] [--charts <charts>] [--main-dir <dir>] [--manifest <file|dir>] [--ignorefile <file>] [--fail-on <ANY|CRITICAL|HIGH>] [--gitlab-token <token>] [--mr-iid <num>]"
+      echo "Runs Trivy misconfiguration scan on rendered Helm chart manifests, publishes advisory summary and MR notes, and enforces severity gate."
       exit 0
       ;;
     *)
@@ -213,14 +215,11 @@ ${table_rows}"
     echo "${markdown_report}" >> "${GITHUB_STEP_SUMMARY}"
   fi
 
-  # Publish to Gitea PR Comment
-  local server_url="${PUBLIC_URL:-${GITHUB_SERVER_URL:-${GITEA_SERVER_URL:-}}}"
-  local repo="${GITHUB_REPOSITORY:-${GITEA_REPOSITORY:-}}"
-
-  if [ -n "${GITEA_TOKEN}" ] && [ -n "${PR_NUMBER}" ] && [ -n "${server_url}" ] && [ -n "${repo}" ]; then
-    log_info "Publishing Trivy advisory to PR #${PR_NUMBER} ..."
+  # Publish to GitLab MR Note
+  if [ -n "${GITLAB_TOKEN}" ] && [ -n "${MR_IID}" ] && [ -n "${CI_API_V4_URL}" ] && [ -n "${CI_PROJECT_ID}" ]; then
+    log_info "Publishing Trivy advisory to MR !${MR_IID} ..."
     if [ -f "${REPO_ROOT}/.mise/lib/pr-comment-upsert.sh" ]; then
-      export GITEA_TOKEN PR_NUMBER SERVER_URL="${server_url}" REPO="${repo}"
+      export GITLAB_TOKEN MR_IID CI_API_V4_URL CI_PROJECT_ID
       # shellcheck source=../../lib/pr-comment-upsert.sh
       source "${REPO_ROOT}/.mise/lib/pr-comment-upsert.sh"
       upsert_pr_comment "${tag}" "${markdown_report}"

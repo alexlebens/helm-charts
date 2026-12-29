@@ -4,7 +4,7 @@
 
 Common Helpers
 
-**Homepage:** <https://gitea.alexlebens.dev/alexlebens/helm-charts/src/branch/main/charts/common-helpers>
+**Homepage:** <https://gitlab.alexlebens.dev/homelab/helm-charts/-/tree/main/charts/common-helpers>
 
 ## Maintainers
 
@@ -14,7 +14,7 @@ Common Helpers
 
 ## Source Code
 
-* <https://gitea.alexlebens.dev/alexlebens/helm-charts>
+* <https://gitlab.alexlebens.dev/homelab/helm-charts>
 
 ## Values
 
