@@ -4,6 +4,7 @@
 setup() {
   load 'test_helper/common-setup'
   _common_setup
+  unset CHART CHARTS MANIFEST_PATH IGNORE_FILE FAIL_ON GITLAB_TOKEN MR_IID
 
   export TRIVY_LOG="${BATS_TEST_TMPDIR}/trivy.log"
 

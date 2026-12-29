@@ -3,6 +3,7 @@
 setup() {
   load 'test_helper/common-setup'
   _common_setup
+  unset CHART CHARTS INPUT_CHART MODE EVENT_NAME EVENT_BEFORE OUTPUT_FILE DOTENV_FILE
 }
 
 # -----------------------------------------------------------------------------
