@@ -115,7 +115,7 @@ helm-docs:
   rules:
     - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
       changes:
-        - "charts/**"
+        - "charts/**/*"
   variables:
     GIT_DEPTH: "0"
   cache:
@@ -147,7 +147,7 @@ sync-gateway-api-crds:
     - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
       changes:
         - "charts/gateway-api/Chart.yaml"
-        - "charts/gateway-api/files/**"
+        - "charts/gateway-api/files/**/*"
     - if: '$CI_PIPELINE_SOURCE == "web" && $RUN_SYNC_GATEWAY_API == "true"'
   variables:
     GIT_DEPTH: "0"
@@ -307,14 +307,14 @@ test-mise:
       when: never
     - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
       changes:
-        - ".mise/**"
+        - ".mise/**/*"
         - "mise.toml"
         - "pyproject.toml"
         - "uv.lock"
         - ".gitlab-ci.yml"
     - if: "$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH"
       changes:
-        - ".mise/**"
+        - ".mise/**/*"
         - "mise.toml"
         - "pyproject.toml"
         - "uv.lock"
