@@ -16,9 +16,9 @@ _common_setup() {
   if [ -f "${BATS_TEST_DIRNAME}/test_helper/bats-support/load.bash" ]; then
     load "${BATS_TEST_DIRNAME}/test_helper/bats-support/load"
     load "${BATS_TEST_DIRNAME}/test_helper/bats-assert/load"
-  elif [ -f "${PROJECT_ROOT}/../infrastructure/.gitea/tests/bash/test_helper/bats-support/load.bash" ]; then
-    load "${PROJECT_ROOT}/../infrastructure/.gitea/tests/bash/test_helper/bats-support/load"
-    load "${PROJECT_ROOT}/../infrastructure/.gitea/tests/bash/test_helper/bats-assert/load"
+  elif [ -f "${PROJECT_ROOT}/../infrastructure/.mise/tests/bash/test_helper/bats-support/load.bash" ]; then
+    load "${PROJECT_ROOT}/../infrastructure/.mise/tests/bash/test_helper/bats-support/load"
+    load "${PROJECT_ROOT}/../infrastructure/.mise/tests/bash/test_helper/bats-assert/load"
   else
     bats_load_library bats-support
     bats_load_library bats-assert
