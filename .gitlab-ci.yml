@@ -1,6 +1,6 @@
 include:
   - project: "homelab/ci-templates"
-    ref: "main"
+    ref: "812525dc3ca937dafd53aa1d5bf3d71b83b5c4a0" # main
     file: "/templates/ntfy.yml"
 
 workflow:
