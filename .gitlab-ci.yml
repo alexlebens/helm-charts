@@ -302,6 +302,7 @@ trivy:
 
 test-mise:
   stage: test
+  needs: []
   rules:
     - if: '$CI_PIPELINE_SOURCE == "schedule"'
       when: never
