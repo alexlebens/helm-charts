@@ -1,6 +1,7 @@
 prettier:
   stage: test
   interruptible: true
+  needs: []
   rules:
     - if: '$CI_PIPELINE_SOURCE == "schedule"'
       when: never
@@ -15,6 +16,7 @@ prettier:
 helm-docs:
   stage: test
   interruptible: true
+  needs: []
   rules:
     - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
       changes:
@@ -47,6 +49,7 @@ helm-docs:
 sync-gateway-api-crds:
   stage: test
   interruptible: true
+  needs: []
   rules:
     - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
       changes:
@@ -246,6 +249,7 @@ test-mise:
 test-renovate:
   stage: test
   interruptible: true
+  needs: []
   rules:
     - if: '$CI_PIPELINE_SOURCE == "schedule"'
       when: never
