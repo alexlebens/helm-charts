@@ -1,0 +1,84 @@
+release-charts:
+  stage: release
+  needs:
+    - job: detect-charts
+      artifacts: true
+    - job: lint-charts
+      artifacts: false
+    - job: test-chart-scripts
+      artifacts: false
+    - job: chart-testing
+      artifacts: false
+    - job: kubeconform
+      artifacts: false
+    - job: trivy
+      artifacts: false
+  rules:
+    - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH && $CI_PIPELINE_SOURCE == "push"'
+    - if: '$CI_PIPELINE_SOURCE == "web" && $RUN_RELEASE == "true" && $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
+  variables:
+    GIT_DEPTH: "0"
+  cache:
+    - !reference [.cache, mise]
+  script:
+    - |
+      RELEASED_LIST_FILE="$(mktemp)"
+      trap 'rm -f "${RELEASED_LIST_FILE}"' EXIT
+      if [ -z "${RELEASE_CHARTS:-}" ]; then
+        echo "No unreleased charts to publish."
+        echo "RELEASED_CHARTS=" > release.env
+        exit 0
+      fi
+      mise install
+      for chart in ${RELEASE_CHARTS}; do
+        RELEASE_ENV_FILE="${RELEASED_LIST_FILE}" mise run ci:release-chart --chart "${chart}"
+      done
+      RELEASED_CHARTS="$(paste -sd ' ' "${RELEASED_LIST_FILE}")"
+      echo "RELEASED_CHARTS=${RELEASED_CHARTS}" > release.env
+      cat release.env
+  artifacts:
+    reports:
+      dotenv: release.env
+    expire_in: 1 hour
+
+notify-release:
+  extends: .ntfy-base
+  needs:
+    - job: release-charts
+      artifacts: true
+  rules:
+    - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH && $CI_PIPELINE_SOURCE == "push"'
+      when: on_success
+    - if: '$CI_PIPELINE_SOURCE == "web" && $RUN_RELEASE == "true" && $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
+      when: on_success
+  script:
+    - |
+      if [ -n "${RELEASED_CHARTS:-}" ]; then
+        send_ntfy \
+          "✅ ${NTFY_APP_NAME} - Release Success" \
+          "3" \
+          "action,successfully,completed" \
+          "Released charts: ${RELEASED_CHARTS} (Harbor OCI + GitLab Helm Registry)."
+      else
+        echo "No charts were released; skipping ntfy notification."
+      fi
+
+renovate:
+  stage: renovate
+  resource_group: renovate
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "schedule" && $SCHEDULE_TYPE == "renovate"'
+    - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH && $CI_PIPELINE_SOURCE == "push"'
+  image:
+    name: ghcr.io/renovatebot/renovate:45
+    entrypoint: [""]
+  variables:
+    RENOVATE_PLATFORM: "gitlab"
+    RENOVATE_ENDPOINT: "http://gitlab-webservice-default.gitlab:8181/api/v4"
+    RENOVATE_REPOSITORIES: "${CI_PROJECT_PATH}"
+    RENOVATE_GIT_AUTHOR: "Renovate Bot <renovate-bot@alexlebens.dev>"
+    RENOVATE_INTERNAL_HOST_ACCESS: "allow"
+    RENOVATE_REGISTRY_ALIASES: '{"dhi.io": "dhi.io"}'
+    RENOVATE_HOST_RULES: '[{"matchHost":"dhi.io","hostType":"docker","username":"${RENOVATE_DHI_USER}","password":"${RENOVATE_DHI_TOKEN}"}]'
+  script:
+    - renovate

@@ -1,0 +1,47 @@
+# Shared hidden jobs. Reference them with `extends:` or `!reference`.
+
+.cache:
+  mise:
+    key:
+      files:
+        - mise.toml
+    paths:
+      - .cache/mise
+    policy: pull
+  mise-push:
+    key:
+      files:
+        - mise.toml
+    paths:
+      - .cache/mise
+    policy: pull-push
+  uv:
+    key:
+      files:
+        - uv.lock
+    paths:
+      - .cache/uv
+      - .venv
+    policy: pull
+  uv-push:
+    key:
+      files:
+        - uv.lock
+    paths:
+      - .cache/uv
+      - .venv
+    policy: pull-push
+  schemas:
+    key:
+      files:
+        - .mise/tasks/generate/schemas
+    paths:
+      - .cache/schemas
+
+.pipeline-rules:
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "schedule" && $SCHEDULE_TYPE == "renovate"'
+      when: never
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+    - if: '$CI_PIPELINE_SOURCE == "web"'
+    - if: "$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH"

@@ -1,0 +1,268 @@
+prettier:
+  stage: test
+  interruptible: true
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "schedule"'
+      when: never
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+    - if: '$CI_PIPELINE_SOURCE == "web"'
+  cache:
+    - !reference [.cache, mise]
+  script:
+    - mise install
+    - mise exec -- prettier --check .
+
+helm-docs:
+  stage: test
+  interruptible: true
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+      changes:
+        - "charts/**/*"
+  variables:
+    GIT_DEPTH: "0"
+  cache:
+    - !reference [.cache, mise]
+  script:
+    - mise install
+    - mise run generate:docs
+    - |
+      if [ -n "$(git status --porcelain 'charts/**/README.md')" ]; then
+        if [[ "${CI_MERGE_REQUEST_SOURCE_BRANCH_NAME:-}" == renovate/* ]] && [ -n "${GITLAB_TOKEN:-}" ]; then
+          git config user.name "gitlab-bot"
+          git config user.email "gitlab-bot@alexlebens.dev"
+          git add charts/**/README.md
+          git commit -m "chore: update helm-docs [skip ci]"
+          git remote set-url origin "http://oauth2:${GITLAB_TOKEN}@gitlab-webservice-default.gitlab:8181/${CI_PROJECT_PATH}.git"
+          git push origin "HEAD:${CI_MERGE_REQUEST_SOURCE_BRANCH_NAME}"
+        else
+          echo "ERROR: Helm docs are out of date. Run 'mise run generate:docs' and commit the changes."
+          git diff charts/**/README.md
+          exit 1
+        fi
+      else
+        echo "Helm chart documentation is up to date."
+      fi
+
+sync-gateway-api-crds:
+  stage: test
+  interruptible: true
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+      changes:
+        - "charts/gateway-api/Chart.yaml"
+        - "charts/gateway-api/files/**/*"
+    - if: '$CI_PIPELINE_SOURCE == "web" && $RUN_SYNC_GATEWAY_API == "true"'
+  variables:
+    GIT_DEPTH: "0"
+  cache:
+    - !reference [.cache, mise]
+  script:
+    - mise install
+    - mise run generate:gateway-api-crds
+    - |
+      if [ -n "$(git status --porcelain 'charts/gateway-api/files' 'charts/gateway-api/tests')" ]; then
+        if [ "${CI_PIPELINE_SOURCE}" = "merge_request_event" ] && [[ "${CI_MERGE_REQUEST_SOURCE_BRANCH_NAME:-}" == renovate/* ]] && [ -n "${GITLAB_TOKEN:-}" ]; then
+          git config user.name "gitlab-bot"
+          git config user.email "gitlab-bot@alexlebens.dev"
+          git add charts/gateway-api/files charts/gateway-api/tests
+          git commit -m "chore(gateway-api): sync CRDs with Chart.yaml appVersion"
+          git remote set-url origin "http://oauth2:${GITLAB_TOKEN}@gitlab-webservice-default.gitlab:8181/${CI_PROJECT_PATH}.git"
+          git push origin "HEAD:${CI_MERGE_REQUEST_SOURCE_BRANCH_NAME}"
+        else
+          echo "ERROR: Gateway API CRDs do not match Chart.yaml appVersion. Run 'mise run generate:gateway-api-crds' and commit."
+          git status --short charts/gateway-api/files charts/gateway-api/tests
+          exit 1
+        fi
+      else
+        echo "Gateway API CRDs are already up to date."
+      fi
+
+lint-charts:
+  stage: test
+  interruptible: true
+  extends: .pipeline-rules
+  needs:
+    - job: detect-charts
+      artifacts: true
+  cache:
+    - !reference [.cache, mise]
+  script:
+    - |
+      if [ -z "${CHANGED_CHARTS:-}" ]; then
+        echo "No changed charts to lint."
+        exit 0
+      fi
+      mise install
+      for chart in ${CHANGED_CHARTS}; do
+        mise run check-chart "${chart}" --step repos
+        mise run check-chart "${chart}" --step build
+        mise run check-chart "${chart}" --step lint
+      done
+
+test-chart-scripts:
+  stage: test
+  interruptible: true
+  extends: .pipeline-rules
+  needs:
+    - job: detect-charts
+      artifacts: true
+  cache:
+    - !reference [.cache, mise]
+  script:
+    - |
+      if [ -z "${SCRIPT_CHARTS:-}" ]; then
+        echo "No changed charts with scripts to test."
+        exit 0
+      fi
+      mise install
+      for chart in ${SCRIPT_CHARTS}; do
+        if [ -d "charts/${chart}/scripts" ]; then
+          shopt -s nullglob
+          scripts=("charts/${chart}/scripts/"*.sh)
+          shopt -u nullglob
+          if [ ${#scripts[@]} -gt 0 ]; then
+            echo ">> Linting scripts in charts/${chart}/scripts/ ..."
+            shellcheck "${scripts[@]}"
+          fi
+        fi
+        if [ -d "charts/${chart}/tests" ] && ls "charts/${chart}/tests"/*.bats >/dev/null 2>&1; then
+          echo ">> Running BATS tests for chart ${chart} ..."
+          bats --recursive "charts/${chart}/tests/"
+        fi
+      done
+
+chart-testing:
+  stage: test
+  interruptible: true
+  extends: .pipeline-rules
+  needs:
+    - job: detect-charts
+      artifacts: true
+    - job: lint-charts
+      artifacts: false
+  variables:
+    GIT_DEPTH: "0"
+  cache:
+    - !reference [.cache, mise]
+    - !reference [.cache, uv]
+  script:
+    - |
+      if [ -z "${CHANGED_CHARTS:-}" ]; then
+        echo "No changed charts for chart-testing."
+        exit 0
+      fi
+      mise install
+      mise x -- uv sync --frozen
+      git fetch origin "${CI_DEFAULT_BRANCH}"
+      mise run check:chart --charts "${CHANGED_CHARTS}" --target-branch "${CI_DEFAULT_BRANCH}"
+
+kubeconform:
+  stage: test
+  interruptible: true
+  extends: .pipeline-rules
+  needs:
+    - job: detect-charts
+      artifacts: true
+    - job: lint-charts
+      artifacts: false
+  cache:
+    - !reference [.cache, mise]
+    - !reference [.cache, uv]
+    - !reference [.cache, schemas]
+  script:
+    - |
+      if [ -z "${CHANGED_CHARTS:-}" ]; then
+        echo "No changed charts for kubeconform."
+        exit 0
+      fi
+      mise install
+      mise x -- uv sync --frozen
+      if ! ls "${SCHEMA_DIR}"/*.json >/dev/null 2>&1; then
+        mise run schemas:generate
+      fi
+      for chart in ${CHANGED_CHARTS}; do
+        mise run check-chart "${chart}" --step repos
+        mise run check-chart "${chart}" --step build
+      done
+      mise run check:kubeconform --charts "${CHANGED_CHARTS}"
+
+trivy:
+  stage: test
+  interruptible: true
+  extends: .pipeline-rules
+  needs:
+    - job: detect-charts
+      artifacts: true
+    - job: lint-charts
+      artifacts: false
+  cache:
+    - !reference [.cache, mise]
+  script:
+    - |
+      if [ -z "${CHANGED_CHARTS:-}" ]; then
+        echo "No changed charts for Trivy scan."
+        exit 0
+      fi
+      mise install
+      for chart in ${CHANGED_CHARTS}; do
+        mise run check-chart "${chart}" --step repos
+        mise run check-chart "${chart}" --step build
+        mise run check:trivy --chart "${chart}"
+      done
+
+test-mise:
+  stage: test
+  interruptible: true
+  needs: []
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "schedule"'
+      when: never
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+      changes:
+        - ".mise/**/*"
+        - "mise.toml"
+        - "pyproject.toml"
+        - "uv.lock"
+        - ".gitlab-ci.yml"
+        - ".gitlab/ci/**/*"
+    - if: "$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH"
+      changes:
+        - ".mise/**/*"
+        - "mise.toml"
+        - "pyproject.toml"
+        - "uv.lock"
+        - ".gitlab-ci.yml"
+        - ".gitlab/ci/**/*"
+  cache:
+    - !reference [.cache, mise]
+  before_script:
+    - git clone --depth 1 https://github.com/bats-core/bats-support.git .mise/tests/bash/test_helper/bats-support
+    - git clone --depth 1 https://github.com/bats-core/bats-assert.git .mise/tests/bash/test_helper/bats-assert
+  script:
+    - mise install
+    - mise run test
+
+test-renovate:
+  stage: test
+  interruptible: true
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "schedule"'
+      when: never
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+      changes:
+        - "renovate.json"
+        - ".pre-commit-config.yaml"
+        - ".gitlab-ci.yml"
+        - ".gitlab/ci/**/*"
+    - if: "$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH"
+      changes:
+        - "renovate.json"
+        - ".pre-commit-config.yaml"
+        - ".gitlab-ci.yml"
+        - ".gitlab/ci/**/*"
+  image:
+    name: ghcr.io/renovatebot/renovate:45
+    entrypoint: [""]
+  script:
+    - renovate-config-validator --strict renovate.json
