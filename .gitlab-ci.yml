@@ -190,7 +190,9 @@ lint-charts:
       fi
       mise install
       for chart in ${CHANGED_CHARTS}; do
-        mise run check-chart "${chart}"
+        mise run check-chart "${chart}" --step repos
+        mise run check-chart "${chart}" --step build
+        mise run check-chart "${chart}" --step lint
       done
 
 test-chart-scripts:
