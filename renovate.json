@@ -10,6 +10,8 @@
   "baseBranchPatterns": ["main"],
   "ignorePaths": [".mise/tests/bash/test_helper/**", "charts/*/ci/**", "charts/*/tests/**"],
   "separateMinorPatch": true,
+  "minimumReleaseAge": "1 day",
+  "minimumReleaseAgeBehaviour": "timestamp-optional",
   "customManagers": [
     {
       "description": "Renovate tag matcher for Helm chart appVersion",
@@ -90,11 +92,12 @@
       ]
     },
     {
-      "description": "Automerge minor, specific packages, without release age",
+      "description": "Automerge patch and minor, specific packages",
       "matchUpdateTypes": ["patch", "minor"],
       "matchPackageNames": ["/(^|/|-)(cloudflare)/", "/(^|/|-)(renovate)/"],
       "addLabels": ["{{{datasource}}}", "automerge"],
-      "automerge": true
+      "automerge": true,
+      "minimumReleaseAge": "3 days"
     },
     {
       "description": "Schedule amazon/aws-cli for monthly updates to prevent PR spam",
