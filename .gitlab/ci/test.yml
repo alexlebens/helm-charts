@@ -7,8 +7,6 @@ prettier:
       when: never
     - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
     - if: '$CI_PIPELINE_SOURCE == "web"'
-  cache:
-    - !reference [.cache, mise]
   script:
     - mise install
     - mise exec -- prettier --check .
@@ -23,8 +21,6 @@ helm-docs:
         - "charts/**/*"
   variables:
     GIT_DEPTH: "0"
-  cache:
-    - !reference [.cache, mise]
   script:
     - mise install
     - mise run generate:docs
@@ -58,8 +54,6 @@ sync-gateway-api-crds:
     - if: '$CI_PIPELINE_SOURCE == "web" && $RUN_SYNC_GATEWAY_API == "true"'
   variables:
     GIT_DEPTH: "0"
-  cache:
-    - !reference [.cache, mise]
   script:
     - mise install
     - mise run generate:gateway-api-crds
@@ -88,8 +82,6 @@ lint-charts:
   needs:
     - job: detect-charts
       artifacts: true
-  cache:
-    - !reference [.cache, mise]
   script:
     - |
       if [ -z "${CHANGED_CHARTS:-}" ]; then
@@ -110,8 +102,6 @@ test-chart-scripts:
   needs:
     - job: detect-charts
       artifacts: true
-  cache:
-    - !reference [.cache, mise]
   script:
     - |
       if [ -z "${SCRIPT_CHARTS:-}" ]; then
@@ -146,9 +136,6 @@ chart-testing:
       artifacts: false
   variables:
     GIT_DEPTH: "0"
-  cache:
-    - !reference [.cache, mise]
-    - !reference [.cache, uv]
   script:
     - |
       if [ -z "${CHANGED_CHARTS:-}" ]; then
@@ -169,10 +156,6 @@ kubeconform:
       artifacts: true
     - job: lint-charts
       artifacts: false
-  cache:
-    - !reference [.cache, mise]
-    - !reference [.cache, uv]
-    - !reference [.cache, schemas]
   script:
     - |
       if [ -z "${CHANGED_CHARTS:-}" ]; then
@@ -199,8 +182,6 @@ trivy:
       artifacts: true
     - job: lint-charts
       artifacts: false
-  cache:
-    - !reference [.cache, mise]
   script:
     - |
       if [ -z "${CHANGED_CHARTS:-}" ]; then
@@ -237,11 +218,6 @@ test-mise:
         - "uv.lock"
         - ".gitlab-ci.yml"
         - ".gitlab/ci/**/*"
-  cache:
-    - !reference [.cache, mise]
-  before_script:
-    - git clone --depth 1 https://github.com/bats-core/bats-support.git .mise/tests/bash/test_helper/bats-support
-    - git clone --depth 1 https://github.com/bats-core/bats-assert.git .mise/tests/bash/test_helper/bats-assert
   script:
     - mise install
     - mise run test

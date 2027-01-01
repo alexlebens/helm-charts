@@ -18,8 +18,6 @@ release-charts:
     - if: '$CI_PIPELINE_SOURCE == "web" && $RUN_RELEASE == "true" && $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
   variables:
     GIT_DEPTH: "0"
-  cache:
-    - !reference [.cache, mise]
   script:
     - |
       RELEASED_LIST_FILE="$(mktemp)"
